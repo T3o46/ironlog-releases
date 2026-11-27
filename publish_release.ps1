@@ -60,6 +60,8 @@ if (Test-Path (Join-Path $PSScriptRoot ".git")) {
         git commit -m "${tag}: $Notes"
         if ($LASTEXITCODE -ne 0) { throw "git commit failed!" }
     }
+    git pull --rebase origin main
+    if ($LASTEXITCODE -ne 0) { throw "git pull --rebase failed!" }
     git push origin main
     if ($LASTEXITCODE -ne 0) { throw "git push failed!" }
 }

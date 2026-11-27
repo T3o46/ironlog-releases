@@ -76,6 +76,7 @@ fun IronLogApp(viewModel: IronLogViewModel) {
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
     val pendingStart by viewModel.pendingWorkoutStart.collectAsStateWithLifecycle()
     val exerciseBackups by viewModel.exerciseBackups.collectAsStateWithLifecycle()
+    val isCloudSyncing by viewModel.isCloudSyncing.collectAsStateWithLifecycle()
 
     val effectiveBodyweightKg = remember(bodyMeasurements, preferences.userBodyweightKg) {
         bodyMeasurements.firstOrNull { it.weightKg != null }?.weightKg ?: preferences.userBodyweightKg
@@ -240,6 +241,10 @@ fun IronLogApp(viewModel: IronLogViewModel) {
                             onReadExerciseBackupJson = viewModel::readExerciseBackupJson,
                             onRestoreExerciseBackup = viewModel::restoreExerciseBackupSnapshot,
                             onImportExercisesJson = { json -> viewModel.importExercisesBackupJson(json) },
+                            isCloudSyncing = isCloudSyncing,
+                            onSetGithubAdminToken = viewModel::setGithubAdminToken,
+                            onPublishExercisesToCloud = viewModel::publishExercisesToCloud,
+                            onSyncExercisesFromCloud = { viewModel.syncExercisesFromCloud(silentIfNoNetwork = false) },
                             onAddSavedGym = viewModel::addSavedGym,
                             onRemoveSavedGym = viewModel::removeSavedGym,
                             onRescanGymsFromTitles = viewModel::rescanGymsFromTitles,

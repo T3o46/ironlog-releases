@@ -33,6 +33,8 @@ data class UserPreferences(
     val savedGyms: List<String> = emptyList(),
     val lastUsedGym: String = "",
     val updateRepoSlug: String = "",
+    val githubAdminToken: String = "",
+    val hasSyncedCloudExercises: Boolean = false,
     val pinnedExerciseNotes: Map<String, String> = emptyMap()
 ) {
     companion object {
@@ -84,6 +86,8 @@ class UserPreferencesRepository(private val context: Context) {
         val SAVED_GYMS = stringSetPreferencesKey("saved_gyms")
         val LAST_USED_GYM = stringPreferencesKey("last_used_gym")
         val UPDATE_REPO_SLUG = stringPreferencesKey("update_repo_slug")
+        val GITHUB_ADMIN_TOKEN = stringPreferencesKey("github_admin_token_v1")
+        val SYNCED_CLOUD_EXERCISES = booleanPreferencesKey("synced_cloud_exercises_v1")
         val PINNED_EXERCISE_NOTES = stringPreferencesKey("pinned_exercise_notes_v1")
     }
 
@@ -108,6 +112,8 @@ class UserPreferencesRepository(private val context: Context) {
             savedGyms = prefs[Keys.SAVED_GYMS]?.sorted() ?: emptyList(),
             lastUsedGym = prefs[Keys.LAST_USED_GYM] ?: "",
             updateRepoSlug = prefs[Keys.UPDATE_REPO_SLUG] ?: "",
+            githubAdminToken = prefs[Keys.GITHUB_ADMIN_TOKEN] ?: "",
+            hasSyncedCloudExercises = prefs[Keys.SYNCED_CLOUD_EXERCISES] ?: false,
             pinnedExerciseNotes = parsePinnedNotes(prefs[Keys.PINNED_EXERCISE_NOTES])
         )
     }
@@ -220,6 +226,14 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setUpdateRepoSlug(slug: String) {
         context.dataStore.edit { it[Keys.UPDATE_REPO_SLUG] = slug.trim() }
+    }
+
+    suspend fun setGithubAdminToken(token: String) {
+        context.dataStore.edit { it[Keys.GITHUB_ADMIN_TOKEN] = token.trim() }
+    }
+
+    suspend fun setSyncedCloudExercises(done: Boolean) {
+        context.dataStore.edit { it[Keys.SYNCED_CLOUD_EXERCISES] = done }
     }
 
     suspend fun setPinnedExerciseNote(exerciseId: Long, gymName: String, note: String) {

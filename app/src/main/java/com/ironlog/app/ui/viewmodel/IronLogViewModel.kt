@@ -33,6 +33,8 @@ import com.ironlog.app.data.repository.WorkoutExerciseDraft
 import com.ironlog.app.data.repository.WorkoutSetDraft
 import com.ironlog.app.service.RestTimerBus
 import com.ironlog.app.service.RestTimerService
+import com.ironlog.app.util.AppUpdater
+import com.ironlog.app.util.ExerciseCloudSync
 import com.ironlog.app.util.Formatters
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -246,6 +248,9 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
     private val _exerciseBackups = MutableStateFlow<List<ExerciseBackupFileInfo>>(emptyList())
     val exerciseBackups: StateFlow<List<ExerciseBackupFileInfo>> = _exerciseBackups.asStateFlow()
 
+    private val _isCloudSyncing = MutableStateFlow(false)
+    val isCloudSyncing: StateFlow<Boolean> = _isCloudSyncing.asStateFlow()
+
     private var clockJob: Job? = null
     private var saveDraftJob: Job? = null
 
@@ -318,6 +323,9 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
             // Restore any in-progress workout if the app was closed or killed!
             restoreActiveWorkoutDraft(prefs)
             refreshExerciseBackups()
+            if (!prefs.isAdminMode && !prefs.hasSyncedCloudExercises) {
+                syncExercisesFromCloud(silentIfNoNetwork = true)
+            }
         }
     }
 
@@ -585,6 +593,83 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
             .onFailure { err ->
                 _statusMessage.value = "Exercise import failed: ${err.message}"
             }
+    }
+
+    fun setGithubAdminToken(token: String) {
+        viewModelScope.launch {
+            prefsRepo.setGithubAdminToken(token)
+            _statusMessage.value = if (token.isBlank()) {
+                "GitHub admin token cleared"
+            } else {
+                "GitHub admin token saved"
+            }
+        }
+    }
+
+    fun publishExercisesToCloud() {
+        if (_isCloudSyncing.value) return
+        val prefs = preferences.value
+        val token = prefs.githubAdminToken.trim()
+        if (token.isEmpty()) {
+            _statusMessage.value = "Set your GitHub Admin Token first"
+            return
+        }
+        val repoSlug = prefs.updateRepoSlug.ifBlank { AppUpdater.DEFAULT_REPO_SLUG }
+
+        viewModelScope.launch {
+            _isCloudSyncing.value = true
+            try {
+                val saved = exerciseBackupManager.saveCurrentExercisesSnapshot()
+                val json = exerciseBackupManager.readSnapshotJson(saved.fileName)
+                val result = ExerciseCloudSync.publishExercisesToGitHub(
+                    repoSlug = repoSlug,
+                    token = token,
+                    json = json,
+                    exerciseCount = saved.exerciseCount
+                )
+                _exerciseBackups.value = exerciseBackupManager.listSnapshots()
+                result.onSuccess { pub ->
+                    _statusMessage.value = "Published ${pub.datedFileName} & latest.json (${pub.exerciseCount} exercises)!"
+                }.onFailure { err ->
+                    _statusMessage.value = "Publish failed: ${err.message}"
+                }
+            } finally {
+                _isCloudSyncing.value = false
+            }
+        }
+    }
+
+    fun syncExercisesFromCloud(silentIfNoNetwork: Boolean = false) {
+        if (_isCloudSyncing.value) return
+        val repoSlug = preferences.value.updateRepoSlug.ifBlank { AppUpdater.DEFAULT_REPO_SLUG }
+
+        viewModelScope.launch {
+            _isCloudSyncing.value = true
+            try {
+                val fetchResult = ExerciseCloudSync.fetchLatestExercisesJson(repoSlug)
+                if (fetchResult.isFailure) {
+                    if (!silentIfNoNetwork) {
+                        _statusMessage.value = "Sync failed: ${fetchResult.exceptionOrNull()?.message}"
+                    }
+                    return@launch
+                }
+                val json = fetchResult.getOrThrow()
+                exerciseBackupManager.restoreExercisesFromJson(json)
+                    .onSuccess { summary ->
+                        repository.upgradeAndRecalculateAllWorkouts(currentUserBodyweightKg())
+                        prefsRepo.setSyncedCloudExercises(true)
+                        _exerciseBackups.value = exerciseBackupManager.listSnapshots()
+                        _statusMessage.value = "Synced ${summary.updatedCount} exercises (+${summary.insertedCount} new) from cloud!"
+                    }
+                    .onFailure { err ->
+                        if (!silentIfNoNetwork) {
+                            _statusMessage.value = "Sync failed: ${err.message}"
+                        }
+                    }
+            } finally {
+                _isCloudSyncing.value = false
+            }
+        }
     }
 
     fun currentUserBodyweightKg(): Double {

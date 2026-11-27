@@ -1,6 +1,7 @@
 package com.ironlog.app
 
 import com.ironlog.app.data.backup.ExerciseBackupManager
+import com.ironlog.app.util.ExerciseCloudSync
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -31,6 +32,14 @@ class ExerciseBackupManagerTest {
                     "exercise update 27.11.2026 (2).json"
                 )
             )
+        )
+    }
+
+    @Test
+    fun encodeGitHubPathSegment_usesPercent20ForSpaces() {
+        assertEquals(
+            "exercise%20update%2027.11.2026.json",
+            ExerciseCloudSync.encodeGitHubPathSegment("exercise update 27.11.2026.json")
         )
     }
 }

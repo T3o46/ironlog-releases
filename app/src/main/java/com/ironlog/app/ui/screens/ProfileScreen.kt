@@ -68,6 +68,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ironlog.app.BuildConfig
@@ -113,6 +114,10 @@ fun ProfileScreen(
     onReadExerciseBackupJson: suspend (String) -> String = { "" },
     onRestoreExerciseBackup: (String) -> Unit = {},
     onImportExercisesJson: suspend (String) -> Unit = {},
+    isCloudSyncing: Boolean = false,
+    onSetGithubAdminToken: (String) -> Unit = {},
+    onPublishExercisesToCloud: () -> Unit = {},
+    onSyncExercisesFromCloud: () -> Unit = {},
     onAddSavedGym: (String) -> Unit,
     onRemoveSavedGym: (String) -> Unit,
     onRescanGymsFromTitles: () -> Unit,
@@ -132,6 +137,7 @@ fun ProfileScreen(
     var pendingHevyCsv by remember { mutableStateOf<String?>(null) }
     var pendingExportExerciseFile by remember { mutableStateOf<String?>(null) }
     var pendingRestoreExerciseFile by remember { mutableStateOf<ExerciseBackupFileInfo?>(null) }
+    var showTokenDialog by remember { mutableStateOf(false) }
 
     val exportExerciseBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -326,7 +332,9 @@ fun ProfileScreen(
         item {
             AppUpdateCard(
                 configuredRepo = preferences.updateRepoSlug.ifBlank { AppUpdater.DEFAULT_REPO_SLUG },
+                isCloudSyncing = isCloudSyncing,
                 onSaveRepo = onSetUpdateRepoSlug,
+                onSyncExercises = onSyncExercisesFromCloud,
                 onNotify = onNotify
             )
         }
@@ -581,6 +589,48 @@ fun ProfileScreen(
                                 }
                             }
                         }
+
+                        Spacer(Modifier.height(10.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Publish to GitHub (All Users)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = if (preferences.githubAdminToken.isNotBlank()) {
+                                        "GitHub Token: Saved ✓"
+                                    } else {
+                                        "GitHub Token: Not set (needed to publish)"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (preferences.githubAdminToken.isNotBlank()) {
+                                        EmeraldGreen
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                            }
+                            TextButton(onClick = { showTokenDialog = true }) {
+                                Text(if (preferences.githubAdminToken.isNotBlank()) "Change Token" else "Set Token")
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Button(
+                            onClick = onPublishExercisesToCloud,
+                            enabled = preferences.githubAdminToken.isNotBlank() && !isCloudSyncing,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(if (isCloudSyncing) "Publishing to GitHub..." else "Publish Exercises to GitHub")
+                        }
                     }
                 }
             }
@@ -792,6 +842,54 @@ fun ProfileScreen(
         )
     }
 
+    if (showTokenDialog) {
+        var tokenInput by remember(preferences.githubAdminToken) { mutableStateOf(preferences.githubAdminToken) }
+        AlertDialog(
+            onDismissRequest = { showTokenDialog = false },
+            title = { Text("GitHub Admin Token", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Paste a GitHub Fine-grained Personal Access Token with Contents: Read & Write permission on ${preferences.updateRepoSlug.ifBlank { AppUpdater.DEFAULT_REPO_SLUG }}. Stored only on your phone.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = tokenInput,
+                        onValueChange = { tokenInput = it },
+                        label = { Text("GitHub Token") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onSetGithubAdminToken(tokenInput)
+                    showTokenDialog = false
+                }) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (preferences.githubAdminToken.isNotBlank()) {
+                        TextButton(onClick = {
+                            onSetGithubAdminToken("")
+                            showTokenDialog = false
+                        }) {
+                            Text("Clear", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    TextButton(onClick = { showTokenDialog = false }) {
+                        Text("Cancel")
+                    }
+                }
+            }
+        )
+    }
+
     pendingRestoreExerciseFile?.let { snap ->
         AlertDialog(
             onDismissRequest = { pendingRestoreExerciseFile = null },
@@ -918,7 +1016,9 @@ fun ProfileScreen(
 @Composable
 private fun AppUpdateCard(
     configuredRepo: String,
+    isCloudSyncing: Boolean,
     onSaveRepo: (String) -> Unit,
+    onSyncExercises: () -> Unit,
     onNotify: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -1135,6 +1235,15 @@ private fun AppUpdateCard(
                     Spacer(Modifier.width(8.dp))
                     Text(if (configuredRepo.isBlank()) "Set Up GitHub Repo" else "Check for Updates")
                 }
+            }
+
+            OutlinedButton(
+                enabled = !isCloudSyncing && configuredRepo.isNotBlank(),
+                onClick = onSyncExercises,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (isCloudSyncing) "Syncing exercises..." else "Sync Latest Exercise Database")
             }
         }
     }
