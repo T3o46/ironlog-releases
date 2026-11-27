@@ -57,7 +57,7 @@ if (Test-Path (Join-Path $PSScriptRoot ".git")) {
     if ($LASTEXITCODE -ne 0) { throw "git add failed!" }
     git diff --cached --quiet
     if ($LASTEXITCODE -ne 0) {
-        git commit -m "$tag: $Notes"
+        git commit -m "${tag}: $Notes"
         if ($LASTEXITCODE -ne 0) { throw "git commit failed!" }
     }
     git push origin main

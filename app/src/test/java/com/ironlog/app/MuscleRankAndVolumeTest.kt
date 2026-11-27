@@ -13,6 +13,7 @@ import com.ironlog.app.data.model.Equipment
 import com.ironlog.app.data.model.MuscleGroup
 import com.ironlog.app.data.model.MuscleRank
 import com.ironlog.app.data.model.WeightUnit
+import com.ironlog.app.data.preferences.UserPreferences
 import com.ironlog.app.domain.AnalyticsEngine
 import com.ironlog.app.domain.PrAchievementType
 import com.ironlog.app.ui.viewmodel.ActiveExerciseUi
@@ -397,5 +398,95 @@ class MuscleRankAndVolumeTest {
 
         val pullSeries = AnalyticsEngine.computeRoutineSessionVolumeSeries(workouts, "Pull")
         assertEquals(listOf(4800f), pullSeries.map { it.value })
+    }
+
+    @Test
+    fun generateWarmupSets_rampsAndDeduplicates() {
+        val warmups100 = AnalyticsEngine.generateWarmupSets(100.0, WeightUnit.KG)
+        assertEquals(listOf(50.0 to 8, 70.0 to 5, 85.0 to 2), warmups100)
+
+        val warmups10 = AnalyticsEngine.generateWarmupSets(10.0, WeightUnit.KG)
+        assertTrue(warmups10.all { (w, _) -> w > 0.0 && w < 10.0 })
+        assertEquals(warmups10.map { it.first }.distinct().size, warmups10.size)
+
+        assertTrue(AnalyticsEngine.generateWarmupSets(0.0, WeightUnit.KG).isEmpty())
+    }
+
+    @Test
+    fun prTargetsAndRepsNeeded_computesExactTargets() {
+        val bench = ExerciseEntity(id = 50L, name = "Bench Press", muscleGroup = MuscleGroup.CHEST, equipment = Equipment.BARBELL)
+        val w = WorkoutWithDetails(
+            workout = WorkoutEntity(id = 20L, title = "Push", startTimeMillis = 1_000_000L, endTimeMillis = 2_000_000L),
+            exercises = listOf(
+                WorkoutExerciseWithSets(
+                    workoutExercise = WorkoutExerciseEntity(id = 20L, workoutId = 20L, exerciseId = 50L, orderIndex = 0),
+                    exercise = bench,
+                    sets = listOf(
+                        WorkoutSetEntity(id = 1L, workoutExerciseId = 20L, setIndex = 1, weightKg = 80.0, reps = 10, isCompleted = true)
+                    )
+                )
+            )
+        )
+        val targets = AnalyticsEngine.computeExercisePrTargets(50L, listOf(w), 75.0)
+        assertTrue(targets.hasHistory)
+        assertEquals(80.0, targets.bestLoadKg, 0.01)
+        assertEquals(800.0, targets.bestSetVolumeKg, 0.01)
+        assertEquals(800.0, targets.bestSessionVolumeKg, 0.01)
+        // At 80 kg, e1RM PR (> 80 * 1.3333) needs 11 reps; Set Vol PR (> 800) needs 11 reps
+        assertEquals(11, AnalyticsEngine.repsNeededForE1RmPr(80.0, targets.bestE1RmKg))
+        assertEquals(11, AnalyticsEngine.repsNeededForSetVolPr(80.0, targets.bestSetVolumeKg))
+    }
+
+    @Test
+    fun computeWeeklyMuscleDistribution_excludesOlderWeeks() {
+        val bench = ExerciseEntity(id = 60L, name = "Bench Press", muscleGroup = MuscleGroup.CHEST, equipment = Equipment.BARBELL)
+        val now = System.currentTimeMillis()
+        val fourteenDaysAgo = now - 14L * 24L * 60L * 60L * 1000L
+
+        val recent = WorkoutWithDetails(
+            workout = WorkoutEntity(id = 30L, title = "Push", startTimeMillis = now, endTimeMillis = now + 1000),
+            exercises = listOf(
+                WorkoutExerciseWithSets(
+                    workoutExercise = WorkoutExerciseEntity(id = 30L, workoutId = 30L, exerciseId = 60L, orderIndex = 0),
+                    exercise = bench,
+                    sets = listOf(
+                        WorkoutSetEntity(id = 1L, workoutExerciseId = 30L, setIndex = 1, weightKg = 80.0, reps = 8, isCompleted = true),
+                        WorkoutSetEntity(id = 2L, workoutExerciseId = 30L, setIndex = 2, weightKg = 80.0, reps = 8, isCompleted = true)
+                    )
+                )
+            )
+        )
+        val old = WorkoutWithDetails(
+            workout = WorkoutEntity(id = 31L, title = "Old Push", startTimeMillis = fourteenDaysAgo, endTimeMillis = fourteenDaysAgo + 1000),
+            exercises = listOf(
+                WorkoutExerciseWithSets(
+                    workoutExercise = WorkoutExerciseEntity(id = 31L, workoutId = 31L, exerciseId = 60L, orderIndex = 0),
+                    exercise = bench,
+                    sets = listOf(
+                        WorkoutSetEntity(id = 3L, workoutExerciseId = 31L, setIndex = 1, weightKg = 80.0, reps = 8, isCompleted = true),
+                        WorkoutSetEntity(id = 4L, workoutExerciseId = 31L, setIndex = 2, weightKg = 80.0, reps = 8, isCompleted = true),
+                        WorkoutSetEntity(id = 5L, workoutExerciseId = 31L, setIndex = 3, weightKg = 80.0, reps = 8, isCompleted = true)
+                    )
+                )
+            )
+        )
+
+        val dist = AnalyticsEngine.computeWeeklyMuscleDistribution(listOf(recent, old))
+        assertEquals(1, dist.size)
+        assertEquals(MuscleGroup.CHEST, dist.single().muscleGroup)
+        assertEquals(2, dist.single().setCount)
+    }
+
+    @Test
+    fun pinnedNotes_supportsGymSpecificAndFallback() {
+        val prefs = UserPreferences(
+            pinnedExerciseNotes = mapOf(
+                UserPreferences.pinnedNoteKey(7L, "") to "General cue",
+                UserPreferences.pinnedNoteKey(7L, "FitInn") to "Seat 4, pin 2"
+            )
+        )
+        assertEquals("Seat 4, pin 2", prefs.pinnedNoteFor(7L, "fitinn"))
+        assertEquals("General cue", prefs.pinnedNoteFor(7L, "Home Gym"))
+        assertEquals("", prefs.exactPinnedNoteFor(7L, "Home Gym"))
     }
 }

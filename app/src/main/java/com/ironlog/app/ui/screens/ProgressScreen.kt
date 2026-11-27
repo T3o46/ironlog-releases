@@ -199,7 +199,7 @@ private fun AnalyticsTabContent(
         }
     }
     val muscleDist = remember(filteredWorkouts) {
-        AnalyticsEngine.computeMuscleDistribution(filteredWorkouts, 30)
+        AnalyticsEngine.computeWeeklyMuscleDistribution(filteredWorkouts)
     }
     val prs = remember(filteredWorkouts, userBodyweightKg) {
         AnalyticsEngine.computeExercisePrRecords(filteredWorkouts, userBodyweightKg)
@@ -346,20 +346,34 @@ private fun AnalyticsTabContent(
             }
         }
 
-        // Muscle Group Distribution
+        // Muscle Group Distribution (This Week)
         item {
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Muscle Distribution (30 Days)",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Muscle Sets (This Week)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Mon–Today",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Spacer(Modifier.height(12.dp))
-                    MuscleDistributionList(items = muscleDist)
+                    MuscleDistributionList(
+                        items = muscleDist,
+                        emptyMessage = "Log workouts this week to see sets per muscle."
+                    )
                 }
             }
         }

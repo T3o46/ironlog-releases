@@ -888,6 +888,69 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
         schedulePersistDraft()
     }
 
+    fun setPinnedExerciseNote(exerciseId: Long, gymName: String, note: String) {
+        viewModelScope.launch {
+            prefsRepo.setPinnedExerciseNote(exerciseId, gymName, note)
+            _statusMessage.value = if (note.isBlank()) {
+                "Pinned note cleared"
+            } else {
+                val gymLabel = gymName.trim().ifEmpty { "All Gyms" }
+                "Pinned note saved for $gymLabel"
+            }
+        }
+    }
+
+    fun addWarmupSets(exerciseLocalId: String) {
+        val state = _activeWorkout.value
+        val unit = preferences.value.weightUnit
+        val targetEx = state.exercises.firstOrNull { it.localId == exerciseLocalId } ?: return
+
+        val workingWeightDisplay = targetEx.sets
+            .firstOrNull { it.setType != SetType.WARMUP }
+            ?.weightText
+            ?.toDoubleOrNull()
+            ?.takeIf { it > 0.0 }
+            ?: targetEx.previousSets
+                .filter { it.setType != SetType.WARMUP }
+                .maxOfOrNull { it.weightKg }
+                ?.takeIf { it > 0.0 }
+                ?.let { Formatters.kgToDisplay(it, unit) }
+            ?: 0.0
+
+        val warmups = AnalyticsEngine.generateWarmupSets(workingWeightDisplay, unit)
+        if (warmups.isEmpty()) {
+            _statusMessage.value = "Enter a working weight first to generate warmup sets"
+            return
+        }
+
+        val isUni = targetEx.exercise.isUnilateral
+        val generatedSets = warmups.map { (weight, reps) ->
+            ActiveSetUi(
+                setType = SetType.WARMUP,
+                weightText = Formatters.formatNumber(weight),
+                repsText = if (isUni) "" else reps.toString(),
+                leftRepsText = if (isUni) reps.toString() else "",
+                rightRepsText = if (isUni) reps.toString() else "",
+                rpeText = "",
+                isCompleted = false
+            )
+        }
+
+        _activeWorkout.update { current ->
+            current.copy(
+                exercises = current.exercises.map { ex ->
+                    if (ex.localId == exerciseLocalId) {
+                        val completedWarmups = ex.sets.filter { it.setType == SetType.WARMUP && it.isCompleted }
+                        val nonWarmups = ex.sets.filter { it.setType != SetType.WARMUP }
+                        ex.copy(sets = completedWarmups + generatedSets + nonWarmups)
+                    } else ex
+                }
+            )
+        }
+        schedulePersistDraft()
+        _statusMessage.value = "Added ${generatedSets.size} warmup sets"
+    }
+
     fun addSet(exerciseLocalId: String) {
         _activeWorkout.update { state ->
             state.copy(
@@ -1067,7 +1130,11 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
         _statusMessage.value = "Workout discarded"
     }
 
-    fun finishActiveWorkout(saveAsNewRoutine: Boolean = false, newRoutineName: String = "") {
+    fun finishActiveWorkout(
+        saveAsNewRoutine: Boolean = false,
+        newRoutineName: String = "",
+        updateOriginalRoutine: Boolean = false
+    ) {
         val state = _activeWorkout.value
         if (!state.isActive) return
 
@@ -1133,6 +1200,43 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                     workoutId = summary.workoutId,
                     routineName = newRoutineName.ifBlank { state.title }
                 )
+            } else if (updateOriginalRoutine && state.routineId != null) {
+                val existingRoutine = repository.getRoutineWithExercises(state.routineId)
+                if (existingRoutine != null) {
+                    val existingByExId = existingRoutine.exercises.associateBy { it.routineExercise.exerciseId }
+                    val updatedItems = state.exercises.map { ex ->
+                        val workingSets = ex.sets.filter { it.setType != SetType.WARMUP }
+                        val evalSets = workingSets.ifEmpty { ex.sets }
+                        val targetSets = evalSets.size.coerceIn(1, 20)
+                        val repsList = evalSets.mapNotNull { s ->
+                            if (ex.exercise.isUnilateral) {
+                                maxOf(s.leftRepsText.toIntOrNull() ?: 0, s.rightRepsText.toIntOrNull() ?: 0)
+                                    .takeIf { it > 0 }
+                            } else {
+                                s.repsText.toIntOrNull()?.takeIf { it > 0 }
+                            }
+                        }
+                        val targetReps = when {
+                            repsList.isEmpty() -> existingByExId[ex.exercise.id]?.routineExercise?.targetReps ?: "8-12"
+                            repsList.min() == repsList.max() -> repsList.first().toString()
+                            else -> "${repsList.min()}-${repsList.max()}"
+                        }
+                        RoutineExerciseDraft(
+                            exerciseId = ex.exercise.id,
+                            targetSets = targetSets,
+                            targetReps = targetReps,
+                            restSeconds = ex.restSeconds,
+                            notes = ex.notes,
+                            backupExerciseIds = ex.backupExerciseIds
+                        )
+                    }
+                    repository.saveRoutine(
+                        existingRoutineId = existingRoutine.routine.id,
+                        name = existingRoutine.routine.name,
+                        description = existingRoutine.routine.description,
+                        items = updatedItems
+                    )
+                }
             }
             clockJob?.cancel()
             saveDraftJob?.cancel()

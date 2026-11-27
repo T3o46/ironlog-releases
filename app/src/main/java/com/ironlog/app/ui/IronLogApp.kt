@@ -304,6 +304,8 @@ fun IronLogApp(viewModel: IronLogViewModel) {
                             unit = preferences.weightUnit,
                             userBodyweightKg = effectiveBodyweightKg,
                             isAdminMode = preferences.isAdminMode,
+                            pinnedExerciseNotes = preferences.pinnedExerciseNotes,
+                            onSavePinnedExerciseNote = viewModel::setPinnedExerciseNote,
                             onBack = { navController.popBackStack() },
                             onUpdateExerciseAsAdmin = viewModel::updateExerciseAsAdmin,
                             onDeleteCustom = viewModel::deleteCustomExercise
@@ -313,17 +315,22 @@ fun IronLogApp(viewModel: IronLogViewModel) {
             }
 
             if (activeWorkout.isActive && !activeWorkout.isMinimized) {
+                val activeRoutine = routines.firstOrNull { it.routine.id == activeWorkout.routineId }
                 ActiveWorkoutScreen(
                     state = activeWorkout,
                     allExercises = exercises,
                     recentExerciseUsage = recentExerciseUsage,
                     workouts = workouts,
+                    activeRoutine = activeRoutine,
+                    pinnedExerciseNotes = preferences.pinnedExerciseNotes,
                     availableGyms = availableGyms,
                     unit = preferences.weightUnit,
                     userBodyweightKg = effectiveBodyweightKg,
                     defaultRestSeconds = preferences.defaultRestSeconds,
                     isAdminMode = preferences.isAdminMode,
                     onUpdateExerciseAsAdmin = viewModel::updateExerciseAsAdmin,
+                    onSavePinnedExerciseNote = viewModel::setPinnedExerciseNote,
+                    onGenerateWarmups = viewModel::addWarmupSets,
                     onMinimize = viewModel::minimizeWorkout,
                     onUpdateTitle = viewModel::updateWorkoutTitle,
                     onUpdateNotes = viewModel::updateWorkoutNotes,

@@ -32,8 +32,39 @@ data class UserPreferences(
     val hasFixedQuarterWeights: Boolean = false,
     val savedGyms: List<String> = emptyList(),
     val lastUsedGym: String = "",
-    val updateRepoSlug: String = ""
-)
+    val updateRepoSlug: String = "",
+    val pinnedExerciseNotes: Map<String, String> = emptyMap()
+) {
+    companion object {
+        fun pinnedNoteKey(exerciseId: Long, gymName: String): String =
+            "$exerciseId|${gymName.trim().lowercase(java.util.Locale.US)}"
+    }
+
+    fun exactPinnedNoteFor(exerciseId: Long, gymName: String): String =
+        pinnedExerciseNotes[pinnedNoteKey(exerciseId, gymName)].orEmpty()
+
+    fun pinnedNoteFor(exerciseId: Long, gymName: String): String {
+        val exact = exactPinnedNoteFor(exerciseId, gymName)
+        if (exact.isNotBlank()) return exact
+        return pinnedExerciseNotes[pinnedNoteKey(exerciseId, "")].orEmpty()
+    }
+
+    fun allPinnedNotesForExercise(
+        exerciseId: Long,
+        knownGyms: List<String> = emptyList()
+    ): List<Pair<String, String>> {
+        val prefix = "$exerciseId|"
+        val canonicalByLower = knownGyms.associateBy { it.trim().lowercase(java.util.Locale.US) }
+        return pinnedExerciseNotes.entries
+            .filter { it.key.startsWith(prefix) && it.value.isNotBlank() }
+            .map { (k, v) ->
+                val rawGym = k.removePrefix(prefix)
+                val label = if (rawGym.isEmpty()) "All Gyms" else canonicalByLower[rawGym] ?: rawGym
+                label to v
+            }
+            .sortedBy { if (it.first == "All Gyms") "" else it.first.lowercase(java.util.Locale.US) }
+    }
+}
 
 class UserPreferencesRepository(private val context: Context) {
 
@@ -53,6 +84,7 @@ class UserPreferencesRepository(private val context: Context) {
         val SAVED_GYMS = stringSetPreferencesKey("saved_gyms")
         val LAST_USED_GYM = stringPreferencesKey("last_used_gym")
         val UPDATE_REPO_SLUG = stringPreferencesKey("update_repo_slug")
+        val PINNED_EXERCISE_NOTES = stringPreferencesKey("pinned_exercise_notes_v1")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -75,8 +107,24 @@ class UserPreferencesRepository(private val context: Context) {
             hasFixedQuarterWeights = prefs[Keys.FIXED_QUARTER_WEIGHTS] ?: false,
             savedGyms = prefs[Keys.SAVED_GYMS]?.sorted() ?: emptyList(),
             lastUsedGym = prefs[Keys.LAST_USED_GYM] ?: "",
-            updateRepoSlug = prefs[Keys.UPDATE_REPO_SLUG] ?: ""
+            updateRepoSlug = prefs[Keys.UPDATE_REPO_SLUG] ?: "",
+            pinnedExerciseNotes = parsePinnedNotes(prefs[Keys.PINNED_EXERCISE_NOTES])
         )
+    }
+
+    private fun parsePinnedNotes(raw: String?): Map<String, String> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val obj = org.json.JSONObject(raw)
+            val map = linkedMapOf<String, String>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val v = obj.optString(k, "").trim()
+                if (v.isNotEmpty()) map[k] = v
+            }
+            map
+        }.getOrDefault(emptyMap())
     }
 
     suspend fun setWeightUnit(unit: WeightUnit) {
@@ -172,5 +220,21 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setUpdateRepoSlug(slug: String) {
         context.dataStore.edit { it[Keys.UPDATE_REPO_SLUG] = slug.trim() }
+    }
+
+    suspend fun setPinnedExerciseNote(exerciseId: Long, gymName: String, note: String) {
+        val key = UserPreferences.pinnedNoteKey(exerciseId, gymName)
+        val clean = note.trim()
+        context.dataStore.edit { prefs ->
+            val current = parsePinnedNotes(prefs[Keys.PINNED_EXERCISE_NOTES]).toMutableMap()
+            if (clean.isEmpty()) {
+                current.remove(key)
+            } else {
+                current[key] = clean
+            }
+            val obj = org.json.JSONObject()
+            current.forEach { (k, v) -> obj.put(k, v) }
+            prefs[Keys.PINNED_EXERCISE_NOTES] = obj.toString()
+        }
     }
 }

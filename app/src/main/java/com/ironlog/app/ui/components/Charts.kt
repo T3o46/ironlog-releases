@@ -630,11 +630,12 @@ fun VerticalBarChart(
 @Composable
 fun MuscleDistributionList(
     items: List<MuscleDistributionItem>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    emptyMessage: String = "Complete workouts this week to see sets per muscle."
 ) {
     if (items.isEmpty()) {
         Text(
-            text = "Complete workouts in the last 30 days to see muscle group balance.",
+            text = emptyMessage,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = modifier.padding(vertical = 12.dp)

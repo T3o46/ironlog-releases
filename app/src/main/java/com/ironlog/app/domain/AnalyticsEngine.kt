@@ -6,6 +6,7 @@ import com.ironlog.app.data.local.entity.WorkoutSetEntity
 import com.ironlog.app.data.local.entity.WorkoutWithDetails
 import com.ironlog.app.data.model.MuscleGroup
 import com.ironlog.app.data.model.SetType
+import com.ironlog.app.data.model.WeightUnit
 import com.ironlog.app.util.Formatters
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -84,6 +85,14 @@ data class ExerciseHistorySession(
     val bestSetVolumeReps: Int = 0,
     val bestSetVolumeLoadKg: Double = 0.0,
     val bodyweightKg: Double = 0.0
+)
+
+data class ExercisePrTargets(
+    val hasHistory: Boolean = false,
+    val bestLoadKg: Double = 0.0,
+    val bestE1RmKg: Double = 0.0,
+    val bestSetVolumeKg: Double = 0.0,
+    val bestSessionVolumeKg: Double = 0.0
 )
 
 object AnalyticsEngine {
@@ -325,7 +334,20 @@ object AnalyticsEngine {
         workouts: List<WorkoutWithDetails>,
         daysLookback: Int = 30
     ): List<MuscleDistributionItem> {
-        val cutoffDate = LocalDate.now().minusDays(daysLookback.toLong())
+        return computeMuscleDistributionForCutoff(workouts, LocalDate.now().minusDays(daysLookback.toLong()))
+    }
+
+    fun computeWeeklyMuscleDistribution(
+        workouts: List<WorkoutWithDetails>,
+        referenceDate: LocalDate = LocalDate.now()
+    ): List<MuscleDistributionItem> {
+        return computeMuscleDistributionForCutoff(workouts, startOfWeek(referenceDate))
+    }
+
+    private fun computeMuscleDistributionForCutoff(
+        workouts: List<WorkoutWithDetails>,
+        cutoffDate: LocalDate
+    ): List<MuscleDistributionItem> {
         val weighted = mutableMapOf<MuscleGroup, Double>()
 
         workouts.forEach { detail ->
@@ -591,5 +613,93 @@ object AnalyticsEngine {
             sessionAchievements = sessionAchievements,
             workoutAchievementCounts = workoutCounts.filterValues { it.isNotEmpty() }
         )
+    }
+
+    fun computeExercisePrTargets(
+        exerciseId: Long,
+        workouts: List<WorkoutWithDetails>,
+        userBodyweightKg: Double = 75.0
+    ): ExercisePrTargets {
+        var hasHistory = false
+        var bestLoad = 0.0
+        var bestE1Rm = 0.0
+        var bestSetVol = 0.0
+        var bestSessionVol = 0.0
+
+        for (detail in workouts) {
+            if (detail.workout.id == LIVE_WORKOUT_ID) continue
+            val workoutBw = detail.workout.bodyweightKg ?: userBodyweightKg
+            val matching = detail.exercises.filter { it.workoutExercise.exerciseId == exerciseId }
+            if (matching.isEmpty()) continue
+
+            val exEntity = matching.first().exercise
+            val workingSets = matching.flatMap { it.sets }
+                .filter { it.isCompleted && it.setType != SetType.WARMUP }
+            if (workingSets.isEmpty()) continue
+
+            hasHistory = true
+            var sessionVol = 0.0
+            for (set in workingSets) {
+                val load = effectiveLoadKg(set.weightKg, exEntity, workoutBw)
+                val perSideReps = effectivePerSideReps(set, exEntity)
+                val totalReps = effectiveTotalReps(set, exEntity)
+                if (load <= 0.0 || perSideReps <= 0 || totalReps <= 0) continue
+
+                val e1rm = Formatters.estimateOneRepMax(load, perSideReps)
+                val setVol = load * totalReps
+                sessionVol += setVol
+                if (load > bestLoad) bestLoad = load
+                if (e1rm > bestE1Rm) bestE1Rm = e1rm
+                if (setVol > bestSetVol) bestSetVol = setVol
+            }
+            if (sessionVol > bestSessionVol) bestSessionVol = sessionVol
+        }
+
+        return ExercisePrTargets(
+            hasHistory = hasHistory,
+            bestLoadKg = bestLoad,
+            bestE1RmKg = bestE1Rm,
+            bestSetVolumeKg = bestSetVol,
+            bestSessionVolumeKg = bestSessionVol
+        )
+    }
+
+    fun repsNeededForE1RmPr(loadKg: Double, bestE1RmKg: Double): Int? {
+        if (loadKg <= 0.0 || bestE1RmKg <= 0.0) return null
+        if (loadKg > bestE1RmKg + PR_EPSILON) return 1
+        val raw = 30.0 * (bestE1RmKg / loadKg - 1.0)
+        return (kotlin.math.floor(raw + 1e-6).toInt() + 1).takeIf { it in 1..30 }
+    }
+
+    fun repsNeededForSetVolPr(loadKg: Double, bestSetVolKg: Double): Int? {
+        if (loadKg <= 0.0 || bestSetVolKg <= 0.0) return null
+        val needed = kotlin.math.floor(bestSetVolKg / loadKg + 1e-6).toInt() + 1
+        return needed.takeIf { it in 1..50 }
+    }
+
+    fun generateWarmupSets(workingWeightDisplay: Double, unit: WeightUnit): List<Pair<Double, Int>> {
+        if (!workingWeightDisplay.isFinite() || workingWeightDisplay <= 0.0) return emptyList()
+        val increment = when (unit) {
+            WeightUnit.LBS -> when {
+                workingWeightDisplay >= 90.0 -> 5.0
+                workingWeightDisplay >= 30.0 -> 2.5
+                else -> 1.0
+            }
+            WeightUnit.KG -> when {
+                workingWeightDisplay >= 40.0 -> 2.5
+                workingWeightDisplay >= 15.0 -> 1.25
+                else -> 0.5
+            }
+        }
+        val ramps = listOf(0.50 to 8, 0.70 to 5, 0.85 to 2)
+        val seenWeights = LinkedHashSet<Double>()
+        val result = mutableListOf<Pair<Double, Int>>()
+        for ((pct, reps) in ramps) {
+            val rounded = kotlin.math.round((workingWeightDisplay * pct) / increment) * increment
+            if (rounded > 0.0 && rounded < workingWeightDisplay - 1e-4 && seenWeights.add(rounded)) {
+                result.add(rounded to reps)
+            }
+        }
+        return result
     }
 }

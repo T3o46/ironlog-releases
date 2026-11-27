@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
@@ -44,10 +45,12 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
@@ -96,25 +99,34 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ironlog.app.data.local.entity.ExerciseEntity
+import com.ironlog.app.data.local.entity.RoutineWithExercises
 import com.ironlog.app.data.local.entity.WorkoutWithDetails
 import com.ironlog.app.data.model.SetType
 import com.ironlog.app.data.model.WeightUnit
+import com.ironlog.app.data.preferences.UserPreferences
 import com.ironlog.app.data.repository.SavedWorkoutSummary
+import com.ironlog.app.domain.AnalyticsEngine
+import com.ironlog.app.domain.ExercisePrTargets
 import com.ironlog.app.domain.ExerciseRecommender
+import com.ironlog.app.domain.PrAchievementType
 import com.ironlog.app.domain.RecentExerciseStat
+import com.ironlog.app.ui.components.AchievementBadgesRow
 import com.ironlog.app.ui.components.ExerciseMovementIcon
 import com.ironlog.app.ui.components.ExercisePickerDialog
 import com.ironlog.app.ui.components.ExercisePreviewDialog
 import com.ironlog.app.ui.components.GymBadge
+import com.ironlog.app.ui.components.PrBadge
 import com.ironlog.app.ui.components.RestTimerWheelDialog
 import com.ironlog.app.ui.components.SelectGymDialog
 import com.ironlog.app.ui.components.SetTypePill
 import com.ironlog.app.ui.components.TagChip
 import com.ironlog.app.ui.components.WorkoutAchievementSummaryRow
+import com.ironlog.app.ui.theme.BrandBlue
 import com.ironlog.app.ui.theme.DropSetPurple
 import com.ironlog.app.ui.theme.EmeraldGreen
 import com.ironlog.app.ui.theme.FailureRed
 import com.ironlog.app.ui.theme.GoldPr
+import com.ironlog.app.ui.theme.WarmupAmber
 import com.ironlog.app.ui.viewmodel.ActiveExerciseUi
 import com.ironlog.app.ui.viewmodel.ActiveSetUi
 import com.ironlog.app.ui.viewmodel.ActiveWorkoutUiState
@@ -131,12 +143,16 @@ fun ActiveWorkoutScreen(
     allExercises: List<ExerciseEntity>,
     recentExerciseUsage: Map<Long, RecentExerciseStat> = emptyMap(),
     workouts: List<WorkoutWithDetails> = emptyList(),
+    activeRoutine: RoutineWithExercises? = null,
+    pinnedExerciseNotes: Map<String, String> = emptyMap(),
     availableGyms: List<String>,
     unit: WeightUnit,
     userBodyweightKg: Double,
     defaultRestSeconds: Int,
     isAdminMode: Boolean = false,
     onUpdateExerciseAsAdmin: (ExerciseEntity) -> Unit = {},
+    onSavePinnedExerciseNote: (Long, String, String) -> Unit = { _, _, _ -> },
+    onGenerateWarmups: (String) -> Unit = {},
     onMinimize: () -> Unit,
     onUpdateTitle: (String) -> Unit,
     onUpdateNotes: (String) -> Unit,
@@ -163,7 +179,7 @@ fun ActiveWorkoutScreen(
     onAdjustRest: (Int) -> Unit,
     onSkipRest: () -> Unit,
     onDiscard: () -> Unit,
-    onFinish: (saveAsRoutine: Boolean, routineName: String) -> Unit
+    onFinish: (saveAsRoutine: Boolean, routineName: String, updateOriginalRoutine: Boolean) -> Unit
 ) {
     var showExercisePicker by remember { mutableStateOf(false) }
     var showDiscardConfirm by remember { mutableStateOf(false) }
@@ -174,6 +190,10 @@ fun ActiveWorkoutScreen(
     var swapDialogExerciseId by remember { mutableStateOf<String?>(null) }
     var historyExercise by remember { mutableStateOf<ExerciseEntity?>(null) }
     var previewExercise by remember { mutableStateOf<ExerciseEntity?>(null) }
+    var pinNoteTarget by remember { mutableStateOf<ExerciseEntity?>(null) }
+    val prefsSnapshot = remember(pinnedExerciseNotes) {
+        UserPreferences(pinnedExerciseNotes = pinnedExerciseNotes)
+    }
 
     val exercisesById = remember(allExercises) { allExercises.associateBy { it.id } }
     val workoutBwKg = state.bodyweightKg.takeIf { it > 0.0 } ?: userBodyweightKg
@@ -337,9 +357,16 @@ fun ActiveWorkoutScreen(
 
                 itemsIndexed(state.exercises, key = { _, ex -> ex.localId }) { idx, activeEx ->
                     val primaryBackup = activeEx.backupExerciseIds.firstOrNull()?.let { exercisesById[it] }
+                    val prTargets = remember(workouts, activeEx.exercise.id, workoutBwKg) {
+                        AnalyticsEngine.computeExercisePrTargets(activeEx.exercise.id, workouts, workoutBwKg)
+                    }
+                    val pinnedNote = prefsSnapshot.pinnedNoteFor(activeEx.exercise.id, state.gymName)
                     ActiveExerciseCard(
                         item = activeEx,
                         primaryBackup = primaryBackup,
+                        gymName = state.gymName,
+                        pinnedNote = pinnedNote,
+                        prTargets = prTargets,
                         unit = unit,
                         userBodyweightKg = workoutBwKg,
                         canMoveUp = idx > 0,
@@ -354,6 +381,8 @@ fun ActiveWorkoutScreen(
                         onOpenSwapDialog = { swapDialogExerciseId = activeEx.localId },
                         onOpenHistory = { historyExercise = activeEx.exercise },
                         onOpenPreview = { previewExercise = activeEx.exercise },
+                        onEditPinnedNote = { pinNoteTarget = activeEx.exercise },
+                        onGenerateWarmups = { onGenerateWarmups(activeEx.localId) },
                         onMoveUp = { onMoveExercise(activeEx.localId, -1) },
                         onMoveDown = { onMoveExercise(activeEx.localId, 1) },
                         onRemove = { onRemoveExercise(activeEx.localId) },
@@ -535,6 +564,23 @@ fun ActiveWorkoutScreen(
     if (showFinishDialog) {
         var saveAsRoutine by remember { mutableStateOf(false) }
         var routineName by remember { mutableStateOf(state.title) }
+        val routineChanged = remember(activeRoutine, state.exercises) {
+            if (activeRoutine == null || activeRoutine.routine.isTemplate) {
+                false
+            } else {
+                val orig = activeRoutine.exercises.sortedBy { it.routineExercise.orderIndex }
+                if (orig.size != state.exercises.size) {
+                    true
+                } else {
+                    orig.zip(state.exercises).any { (rEx, aEx) ->
+                        val workingSets = aEx.sets.count { it.setType != SetType.WARMUP }.coerceAtLeast(1)
+                        rEx.routineExercise.exerciseId != aEx.exercise.id ||
+                            rEx.routineExercise.targetSets != workingSets
+                    }
+                }
+            }
+        }
+        var updateOriginalRoutine by remember(routineChanged) { mutableStateOf(false) }
 
         AlertDialog(
             onDismissRequest = { showFinishDialog = false },
@@ -548,14 +594,38 @@ fun ActiveWorkoutScreen(
                             "Ready to save $completedSets completed sets ($liveVol ${unit.label} total volume)?"
                         }
                     )
+                    if (completedSets > 0 && activeRoutine != null && !activeRoutine.routine.isTemplate && routineChanged) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable {
+                                updateOriginalRoutine = !updateOriginalRoutine
+                                if (updateOriginalRoutine) saveAsRoutine = false
+                            }
+                        ) {
+                            Checkbox(
+                                checked = updateOriginalRoutine,
+                                onCheckedChange = {
+                                    updateOriginalRoutine = it
+                                    if (it) saveAsRoutine = false
+                                }
+                            )
+                            Text("Update \"${activeRoutine.routine.name}\" routine with today's changes")
+                        }
+                    }
                     if (completedSets > 0 && state.exercises.isNotEmpty()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable { saveAsRoutine = !saveAsRoutine }
+                            modifier = Modifier.clickable {
+                                saveAsRoutine = !saveAsRoutine
+                                if (saveAsRoutine) updateOriginalRoutine = false
+                            }
                         ) {
                             Checkbox(
                                 checked = saveAsRoutine,
-                                onCheckedChange = { saveAsRoutine = it }
+                                onCheckedChange = {
+                                    saveAsRoutine = it
+                                    if (it) updateOriginalRoutine = false
+                                }
                             )
                             Text("Save exercises as a new routine")
                         }
@@ -575,7 +645,7 @@ fun ActiveWorkoutScreen(
                 Button(
                     onClick = {
                         showFinishDialog = false
-                        onFinish(saveAsRoutine, routineName)
+                        onFinish(saveAsRoutine, routineName, updateOriginalRoutine)
                     },
                     enabled = completedSets > 0,
                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen)
@@ -586,6 +656,56 @@ fun ActiveWorkoutScreen(
             dismissButton = {
                 TextButton(onClick = { showFinishDialog = false }) {
                     Text("Cancel")
+                }
+            }
+        )
+    }
+
+    pinNoteTarget?.let { targetEx ->
+        val currentGymLabel = state.gymName.trim().ifEmpty { "All Gyms" }
+        var noteInput by remember(targetEx.id, state.gymName) {
+            mutableStateOf(prefsSnapshot.exactPinnedNoteFor(targetEx.id, state.gymName))
+        }
+        AlertDialog(
+            onDismissRequest = { pinNoteTarget = null },
+            title = { Text("Pin Note • ${targetEx.name}", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Gym: $currentGymLabel (e.g. seat height, pin setting, handle)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = noteInput,
+                        onValueChange = { noteInput = it },
+                        placeholder = { Text("Seat 4, pin 2, neutral grip...") },
+                        maxLines = 4,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onSavePinnedExerciseNote(targetEx.id, state.gymName, noteInput)
+                    pinNoteTarget = null
+                }) {
+                    Text("Save Pin")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (noteInput.isNotBlank()) {
+                        TextButton(onClick = {
+                            onSavePinnedExerciseNote(targetEx.id, state.gymName, "")
+                            pinNoteTarget = null
+                        }) {
+                            Text("Clear", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    TextButton(onClick = { pinNoteTarget = null }) {
+                        Text("Cancel")
+                    }
                 }
             }
         )
@@ -610,6 +730,8 @@ fun ActiveWorkoutScreen(
                     unit = unit,
                     userBodyweightKg = workoutBwKg,
                     isAdminMode = isAdminMode,
+                    pinnedExerciseNotes = pinnedExerciseNotes,
+                    onSavePinnedExerciseNote = onSavePinnedExerciseNote,
                     initialTab = 1,
                     initialGym = state.gymName.takeIf { it.isNotBlank() },
                     allowDelete = false,
@@ -960,6 +1082,9 @@ private fun RestTimerBanner(
 private fun ActiveExerciseCard(
     item: ActiveExerciseUi,
     primaryBackup: ExerciseEntity?,
+    gymName: String,
+    pinnedNote: String,
+    prTargets: ExercisePrTargets,
     unit: WeightUnit,
     userBodyweightKg: Double,
     canMoveUp: Boolean,
@@ -968,6 +1093,8 @@ private fun ActiveExerciseCard(
     onOpenSwapDialog: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenPreview: () -> Unit,
+    onEditPinnedNote: () -> Unit,
+    onGenerateWarmups: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onRemove: () -> Unit,
@@ -1107,6 +1234,22 @@ private fun ActiveExerciseCard(
                                     }
                                 )
                                 DropdownMenuItem(
+                                    text = { Text("Generate Warmup Sets") },
+                                    leadingIcon = { Icon(Icons.Default.FitnessCenter, contentDescription = null) },
+                                    onClick = {
+                                        showMenu = false
+                                        onGenerateWarmups()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(if (pinnedNote.isNotBlank()) "Edit Pinned Gym Note" else "Pin Machine / Gym Note") },
+                                    leadingIcon = { Icon(Icons.Default.PushPin, contentDescription = null) },
+                                    onClick = {
+                                        showMenu = false
+                                        onEditPinnedNote()
+                                    }
+                                )
+                                DropdownMenuItem(
                                     text = { Text("Swap / Edit Backups") },
                                     leadingIcon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
                                     onClick = {
@@ -1186,6 +1329,36 @@ private fun ActiveExerciseCard(
                 }
             }
 
+            // Pinned Gym/Machine Note Banner
+            if (pinnedNote.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(WarmupAmber.copy(alpha = 0.14f))
+                        .clickable(onClick = onEditPinnedNote)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PushPin,
+                        contentDescription = null,
+                        tint = WarmupAmber,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "${gymName.trim().ifEmpty { "Pinned" }}: $pinnedNote",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
             // Optional Exercise Note Input
             BasicTextField(
                 value = item.notes,
@@ -1208,6 +1381,103 @@ private fun ActiveExerciseCard(
                     inner()
                 }
             )
+
+            // Live PR Targets & Live Earned Set Badges
+            val bwAddKg = if (item.exercise.usesBodyweight) userBodyweightKg * item.exercise.bodyweightFactor else 0.0
+            val liveBadgesBySetId = LinkedHashMap<String, List<PrAchievementType>>()
+            var runningLoad = prTargets.bestLoadKg
+            var runningE1Rm = prTargets.bestE1RmKg
+            var runningSetVol = prTargets.bestSetVolumeKg
+            var liveSessionVol = 0.0
+            var beatenMaxLoad = false
+            var beatenE1Rm = false
+            var beatenSetVol = false
+
+            if (prTargets.hasHistory) {
+                for (s in item.sets) {
+                    if (!s.isCompleted || s.setType == SetType.WARMUP) continue
+                    val addedKg = Formatters.displayToKg(s.weightText.toDoubleOrNull() ?: 0.0, unit).coerceAtLeast(0.0)
+                    val loadKg = addedKg + bwAddKg
+                    val totalReps = if (isUnilateral) {
+                        (s.leftRepsText.toIntOrNull() ?: 0) + (s.rightRepsText.toIntOrNull() ?: 0)
+                    } else {
+                        s.repsText.toIntOrNull() ?: 0
+                    }
+                    val perSideReps = if (isUnilateral) {
+                        maxOf(s.leftRepsText.toIntOrNull() ?: 0, s.rightRepsText.toIntOrNull() ?: 0)
+                    } else {
+                        s.repsText.toIntOrNull() ?: 0
+                    }
+                    if (loadKg <= 0.0 || perSideReps <= 0 || totalReps <= 0) continue
+
+                    val e1rm = Formatters.estimateOneRepMax(loadKg, perSideReps)
+                    val setVol = loadKg * totalReps
+                    liveSessionVol += setVol
+
+                    val earned = mutableListOf<PrAchievementType>()
+                    if (loadKg > runningLoad + 1e-4) {
+                        runningLoad = loadKg
+                        beatenMaxLoad = true
+                        earned.add(PrAchievementType.MAX_LOAD)
+                    }
+                    if (e1rm > runningE1Rm + 1e-4) {
+                        runningE1Rm = e1rm
+                        beatenE1Rm = true
+                        earned.add(PrAchievementType.EST_1RM)
+                    }
+                    if (setVol > runningSetVol + 1e-4) {
+                        runningSetVol = setVol
+                        beatenSetVol = true
+                        earned.add(PrAchievementType.BEST_SET_VOLUME)
+                    }
+                    if (earned.isNotEmpty()) {
+                        liveBadgesBySetId[s.localId] = earned
+                    }
+                }
+            }
+            val beatenSessionVol = prTargets.hasHistory &&
+                prTargets.bestSessionVolumeKg > 0.0 &&
+                liveSessionVol > prTargets.bestSessionVolumeKg + 1e-4
+
+            if (prTargets.hasHistory) {
+                val refSet = item.sets.firstOrNull { !it.isCompleted && it.setType != SetType.WARMUP }
+                    ?: item.sets.firstOrNull { it.setType != SetType.WARMUP }
+                val refAddedKg = refSet?.weightText?.toDoubleOrNull()?.let { Formatters.displayToKg(it, unit) } ?: 0.0
+                val refLoadKg = (refAddedKg + bwAddKg).takeIf { it > 0.0 } ?: prTargets.bestLoadKg
+                val e1rmReps = AnalyticsEngine.repsNeededForE1RmPr(refLoadKg, prTargets.bestE1RmKg)
+                val setVolReps = AnalyticsEngine.repsNeededForSetVolPr(refLoadKg, prTargets.bestSetVolumeKg)
+
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (beatenMaxLoad) {
+                        PrBadge(text = "Max Load PR!", color = GoldPr)
+                    } else if (prTargets.bestLoadKg > 0.0) {
+                        TagChip(text = "Max > ${Formatters.formatWeight(prTargets.bestLoadKg, unit)}", color = GoldPr)
+                    }
+                    if (beatenE1Rm) {
+                        PrBadge(text = "1RM PR!", color = BrandBlue)
+                    } else if (e1rmReps != null) {
+                        TagChip(text = "1RM: $e1rmReps reps", color = BrandBlue)
+                    }
+                    if (beatenSetVol) {
+                        PrBadge(text = "Set Vol PR!", color = DropSetPurple)
+                    } else if (setVolReps != null) {
+                        TagChip(text = "Set Vol: $setVolReps reps", color = DropSetPurple)
+                    }
+                    if (beatenSessionVol) {
+                        PrBadge(text = "Sess Vol PR!", color = EmeraldGreen)
+                    } else if (prTargets.bestSessionVolumeKg > 0.0) {
+                        val remainingKg = (prTargets.bestSessionVolumeKg - liveSessionVol).coerceAtLeast(0.0)
+                        TagChip(text = "Sess: ${Formatters.formatWeight(remainingKg, unit)} left", color = EmeraldGreen)
+                    }
+                }
+            }
 
             Spacer(Modifier.height(6.dp))
 
@@ -1291,6 +1561,17 @@ private fun ActiveExerciseCard(
                     onToggleComplete = { onToggleCompleted(set.localId) },
                     onDelete = { onRemoveSet(set.localId) }
                 )
+                val liveBadges = liveBadgesBySetId[set.localId].orEmpty()
+                if (liveBadges.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 38.dp, top = 2.dp),
+                        horizontalArrangement = Arrangement.Start
+                    ) {
+                        AchievementBadgesRow(liveBadges)
+                    }
+                }
                 Spacer(Modifier.height(6.dp))
             }
 

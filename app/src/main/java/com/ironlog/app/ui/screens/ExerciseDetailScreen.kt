@@ -22,7 +22,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,6 +54,7 @@ import com.ironlog.app.data.local.entity.ExerciseEntity
 import com.ironlog.app.data.local.entity.WorkoutWithDetails
 import com.ironlog.app.data.model.SetType
 import com.ironlog.app.data.model.WeightUnit
+import com.ironlog.app.data.preferences.UserPreferences
 import com.ironlog.app.domain.AnalyticsEngine
 import com.ironlog.app.domain.ChartPoint
 import com.ironlog.app.domain.PrAchievementType
@@ -85,6 +88,8 @@ fun ExerciseDetailScreen(
     unit: WeightUnit,
     userBodyweightKg: Double,
     isAdminMode: Boolean,
+    pinnedExerciseNotes: Map<String, String> = emptyMap(),
+    onSavePinnedExerciseNote: (Long, String, String) -> Unit = { _, _, _ -> },
     initialTab: Int = 0,
     initialGym: String? = null,
     allowDelete: Boolean = true,
@@ -135,6 +140,10 @@ fun ExerciseDetailScreen(
     var historyGraphMetric by remember { mutableIntStateOf(0) } // 0=e1RM, 1=Max Load, 2=Volume
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showAdminEditor by remember { mutableStateOf(false) }
+    var showPinNoteDialog by remember { mutableStateOf(false) }
+    val prefsSnapshot = remember(pinnedExerciseNotes) {
+        UserPreferences(pinnedExerciseNotes = pinnedExerciseNotes)
+    }
 
     // Gyms where this specific exercise has been performed (plus any saved gyms)
     val exerciseGyms = remember(allExerciseHistory, availableGyms) {
@@ -393,6 +402,67 @@ fun ExerciseDetailScreen(
                                     accentColor = PrAchievementType.SESSION_VOLUME.accentColor(),
                                     modifier = Modifier.weight(1f)
                                 )
+                            }
+                        }
+
+                        item {
+                            val pinnedEntries = prefsSnapshot.allPinnedNotesForExercise(exercise.id, exerciseGyms)
+                            Card(
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.PushPin,
+                                                contentDescription = null,
+                                                tint = WarmupAmber,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = "Pinned Machine / Gym Notes",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        TextButton(onClick = { showPinNoteDialog = true }) {
+                                            Text(if (pinnedEntries.isEmpty()) "Pin Note" else "Edit")
+                                        }
+                                    }
+                                    if (pinnedEntries.isEmpty()) {
+                                        Text(
+                                            text = "No pinned gym notes yet. Save seat heights, pin settings, or cues per gym.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        pinnedEntries.forEach { (gymLabel, noteText) ->
+                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(
+                                                    text = gymLabel,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = WarmupAmber,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    text = noteText,
+                                                    style = MaterialTheme.typography.bodyMedium
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
 
@@ -711,6 +781,50 @@ fun ExerciseDetailScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showPinNoteDialog) {
+        val targetGym = selectedGym.orEmpty()
+        val gymLabel = targetGym.ifBlank { "All Gyms" }
+        var noteInput by remember(exercise.id, targetGym) {
+            mutableStateOf(prefsSnapshot.exactPinnedNoteFor(exercise.id, targetGym))
+        }
+        AlertDialog(
+            onDismissRequest = { showPinNoteDialog = false },
+            title = { Text("Pin Note • $gymLabel", fontWeight = FontWeight.Bold) },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = noteInput,
+                    onValueChange = { noteInput = it },
+                    placeholder = { Text("Seat 4, pin 2, neutral grip...") },
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onSavePinnedExerciseNote(exercise.id, targetGym, noteInput)
+                    showPinNoteDialog = false
+                }) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (noteInput.isNotBlank()) {
+                        TextButton(onClick = {
+                            onSavePinnedExerciseNote(exercise.id, targetGym, "")
+                            showPinNoteDialog = false
+                        }) {
+                            Text("Clear", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    TextButton(onClick = { showPinNoteDialog = false }) {
+                        Text("Cancel")
+                    }
+                }
             }
         )
     }
