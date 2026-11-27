@@ -75,6 +75,7 @@ fun IronLogApp(viewModel: IronLogViewModel) {
     val savedSummary by viewModel.savedSummary.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
     val pendingStart by viewModel.pendingWorkoutStart.collectAsStateWithLifecycle()
+    val exerciseBackups by viewModel.exerciseBackups.collectAsStateWithLifecycle()
 
     val effectiveBodyweightKg = remember(bodyMeasurements, preferences.userBodyweightKg) {
         bodyMeasurements.firstOrNull { it.weightKg != null }?.weightKg ?: preferences.userBodyweightKg
@@ -234,6 +235,11 @@ fun IronLogApp(viewModel: IronLogViewModel) {
                             onSetUpdateRepoSlug = viewModel::setUpdateRepoSlug,
                             onRecalculateAllWorkouts = viewModel::recalculateAllWorkouts,
                             onFixRoundedQuarterWeights = viewModel::fixRoundedQuarterWeights,
+                            exerciseBackups = exerciseBackups,
+                            onBackupExercises = viewModel::backupExercisesSnapshot,
+                            onReadExerciseBackupJson = viewModel::readExerciseBackupJson,
+                            onRestoreExerciseBackup = viewModel::restoreExerciseBackupSnapshot,
+                            onImportExercisesJson = { json -> viewModel.importExercisesBackupJson(json) },
                             onAddSavedGym = viewModel::addSavedGym,
                             onRemoveSavedGym = viewModel::removeSavedGym,
                             onRescanGymsFromTitles = viewModel::rescanGymsFromTitles,

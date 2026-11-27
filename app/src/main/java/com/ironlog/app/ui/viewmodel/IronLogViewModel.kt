@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ironlog.app.IronLogApplication
 import com.ironlog.app.data.backup.BackupImportSummary
+import com.ironlog.app.data.backup.ExerciseBackupFileInfo
 import com.ironlog.app.data.backup.HevyImportSummary
 import com.ironlog.app.data.backup.MeasurementsImportSummary
 import com.ironlog.app.data.local.ActiveExerciseSnapshot
@@ -195,6 +196,7 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
     private val repository = app.repository
     private val prefsRepo = app.preferencesRepository
     private val backupManager = app.backupManager
+    private val exerciseBackupManager = app.exerciseBackupManager
     private val hevyImporter = app.hevyImporter
     private val measurementsImporter = app.measurementsImporter
     private val draftPersistence = app.activeWorkoutPersistence
@@ -240,6 +242,9 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
 
     private val _pendingWorkoutStart = MutableStateFlow<PendingWorkoutStart?>(null)
     val pendingWorkoutStart: StateFlow<PendingWorkoutStart?> = _pendingWorkoutStart.asStateFlow()
+
+    private val _exerciseBackups = MutableStateFlow<List<ExerciseBackupFileInfo>>(emptyList())
+    val exerciseBackups: StateFlow<List<ExerciseBackupFileInfo>> = _exerciseBackups.asStateFlow()
 
     private var clockJob: Job? = null
     private var saveDraftJob: Job? = null
@@ -312,6 +317,7 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
 
             // Restore any in-progress workout if the app was closed or killed!
             restoreActiveWorkoutDraft(prefs)
+            refreshExerciseBackups()
         }
     }
 
@@ -535,6 +541,50 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                 "No .3 or .8 weights found in workout history."
             }
         }
+    }
+
+    fun refreshExerciseBackups() {
+        viewModelScope.launch {
+            _exerciseBackups.value = exerciseBackupManager.listSnapshots()
+        }
+    }
+
+    fun backupExercisesSnapshot() {
+        viewModelScope.launch {
+            val saved = exerciseBackupManager.saveCurrentExercisesSnapshot()
+            _exerciseBackups.value = exerciseBackupManager.listSnapshots()
+            _statusMessage.value = "Saved \"${saved.displayName}\" (${saved.exerciseCount} exercises)"
+        }
+    }
+
+    suspend fun readExerciseBackupJson(fileName: String): String =
+        exerciseBackupManager.readSnapshotJson(fileName)
+
+    fun restoreExerciseBackupSnapshot(fileName: String) {
+        viewModelScope.launch {
+            val result = runCatching {
+                val json = exerciseBackupManager.readSnapshotJson(fileName)
+                exerciseBackupManager.restoreExercisesFromJson(json).getOrThrow()
+            }
+            result.onSuccess { summary ->
+                repository.upgradeAndRecalculateAllWorkouts(currentUserBodyweightKg())
+                _statusMessage.value = "Restored ${summary.updatedCount} exercises (+${summary.insertedCount} new) from $fileName"
+            }.onFailure { err ->
+                _statusMessage.value = "Restore failed: ${err.message}"
+            }
+        }
+    }
+
+    suspend fun importExercisesBackupJson(json: String) {
+        exerciseBackupManager.restoreExercisesFromJson(json)
+            .onSuccess { summary ->
+                repository.upgradeAndRecalculateAllWorkouts(currentUserBodyweightKg())
+                _exerciseBackups.value = exerciseBackupManager.listSnapshots()
+                _statusMessage.value = "Imported ${summary.updatedCount} exercises (+${summary.insertedCount} new)"
+            }
+            .onFailure { err ->
+                _statusMessage.value = "Exercise import failed: ${err.message}"
+            }
     }
 
     fun currentUserBodyweightKg(): Double {

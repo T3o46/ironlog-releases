@@ -71,6 +71,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ironlog.app.BuildConfig
+import com.ironlog.app.data.backup.ExerciseBackupFileInfo
 import com.ironlog.app.data.local.entity.WorkoutWithDetails
 import com.ironlog.app.data.model.AppThemeMode
 import com.ironlog.app.data.model.WeightUnit
@@ -107,6 +108,11 @@ fun ProfileScreen(
     onSetUpdateRepoSlug: (String) -> Unit,
     onRecalculateAllWorkouts: () -> Unit,
     onFixRoundedQuarterWeights: () -> Unit,
+    exerciseBackups: List<ExerciseBackupFileInfo> = emptyList(),
+    onBackupExercises: () -> Unit = {},
+    onReadExerciseBackupJson: suspend (String) -> String = { "" },
+    onRestoreExerciseBackup: (String) -> Unit = {},
+    onImportExercisesJson: suspend (String) -> Unit = {},
     onAddSavedGym: (String) -> Unit,
     onRemoveSavedGym: (String) -> Unit,
     onRescanGymsFromTitles: () -> Unit,
@@ -124,6 +130,47 @@ fun ProfileScreen(
     var selectedDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
     var showDefaultRestWheel by remember { mutableStateOf(false) }
     var pendingHevyCsv by remember { mutableStateOf<String?>(null) }
+    var pendingExportExerciseFile by remember { mutableStateOf<String?>(null) }
+    var pendingRestoreExerciseFile by remember { mutableStateOf<ExerciseBackupFileInfo?>(null) }
+
+    val exportExerciseBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        val fileName = pendingExportExerciseFile
+        pendingExportExerciseFile = null
+        if (uri == null || fileName == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val json = onReadExerciseBackupJson(fileName)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(Charsets.UTF_8))
+                    }
+                }
+            }.onSuccess {
+                onNotify("Exported $fileName!")
+            }.onFailure {
+                onNotify("Export failed: ${it.message}")
+            }
+        }
+    }
+
+    val importExerciseBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val text = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: throw IllegalStateException("Unable to read exercise backup")
+                }
+                onImportExercisesJson(text)
+            }.onFailure {
+                onNotify("Import failed: ${it.message}")
+            }
+        }
+    }
 
     val workoutsByDate = remember(workouts) {
         workouts.groupBy { Formatters.millisToLocalDate(it.workout.startTimeMillis) }
@@ -447,6 +494,93 @@ fun ProfileScreen(
                         ) {
                             Text("Fix Rounded History Weights (.3 → .25, .8 → .75)")
                         }
+                        Spacer(Modifier.height(12.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "Exercise Database Backups",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Keeps original.json and saves dated updates (exercise update DD.MM.YYYY).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = onBackupExercises,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Backup Exercises")
+                            }
+                            OutlinedButton(
+                                onClick = { importExerciseBackupLauncher.launch(arrayOf("application/json", "*/*")) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Import JSON")
+                            }
+                        }
+                        if (exerciseBackups.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                exerciseBackups.forEach { snap ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = snap.displayName,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                                if (snap.isOriginal) {
+                                                    TagChip(text = "ORIGINAL", color = WarmupAmber)
+                                                }
+                                            }
+                                            Text(
+                                                text = "${snap.exerciseCount} exercises",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            TextButton(
+                                                onClick = {
+                                                    pendingExportExerciseFile = snap.fileName
+                                                    exportExerciseBackupLauncher.launch(snap.fileName)
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                            ) {
+                                                Text("Export", style = MaterialTheme.typography.labelMedium)
+                                            }
+                                            TextButton(
+                                                onClick = { pendingRestoreExerciseFile = snap },
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                            ) {
+                                                Text("Restore", style = MaterialTheme.typography.labelMedium)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -654,6 +788,29 @@ fun ProfileScreen(
             onConfirm = { sec ->
                 onSetDefaultRest(sec)
                 showDefaultRestWheel = false
+            }
+        )
+    }
+
+    pendingRestoreExerciseFile?.let { snap ->
+        AlertDialog(
+            onDismissRequest = { pendingRestoreExerciseFile = null },
+            title = { Text("Restore Exercise Settings?") },
+            text = {
+                Text("Apply exercise settings from \"${snap.displayName}\" (${snap.exerciseCount} exercises)? Your workouts and routines stay intact.")
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onRestoreExerciseBackup(snap.fileName)
+                    pendingRestoreExerciseFile = null
+                }) {
+                    Text("Restore")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestoreExerciseFile = null }) {
+                    Text("Cancel")
+                }
             }
         )
     }

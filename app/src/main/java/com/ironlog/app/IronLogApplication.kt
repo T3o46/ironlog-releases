@@ -5,6 +5,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
 import com.ironlog.app.data.backup.BackupManager
+import com.ironlog.app.data.backup.ExerciseBackupManager
 import com.ironlog.app.data.backup.HevyCsvImporter
 import com.ironlog.app.data.backup.HevyMeasurementsImporter
 import com.ironlog.app.data.local.ActiveWorkoutPersistence
@@ -32,6 +33,7 @@ class IronLogApplication : Application(), ImageLoaderFactory {
     val preferencesRepository: UserPreferencesRepository by lazy { UserPreferencesRepository(this) }
     val repository: IronLogRepository by lazy { IronLogRepository(database) }
     val backupManager: BackupManager by lazy { BackupManager(database) }
+    val exerciseBackupManager: ExerciseBackupManager by lazy { ExerciseBackupManager(this, database) }
     val hevyImporter: HevyCsvImporter by lazy { HevyCsvImporter(database) }
     val measurementsImporter: HevyMeasurementsImporter by lazy { HevyMeasurementsImporter(database) }
     val activeWorkoutPersistence: ActiveWorkoutPersistence by lazy { ActiveWorkoutPersistence(this) }
