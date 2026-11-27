@@ -1,0 +1,6771 @@
+{
+  "exercises": [
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.5,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 59,
+      "instructions": "Tuck pelvis and brace abs tightly. Roll forward as far as control permits without sagging lower back.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Ab Wheel Rollout",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 100,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "GENERAL",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        }
+      ],
+      "name": "Air Bike",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 160,
+      "instructions": "Curl one arm at a time with full supination and zero shoulder swing.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Alternating Single-Arm Dumbbell Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 26,
+      "instructions": "Start with palms facing you at chin height, rotate palms outward as you press overhead.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Arnold Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 234,
+      "instructions": "Push and pull handles rhythmically while driving pedals.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "CARDIO",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CARDIO",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "QUADS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "BACK",
+          "rank": 4
+        }
+      ],
+      "name": "Assault Bike",
+      "secondaryMuscleGroup": "QUADS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 127,
+      "instructions": "Kneel on counterweight pad, pull smoothly with strict lat engagement.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Assisted Pull-Up Machine",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.45,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 139,
+      "instructions": "Hinge over 45-degree Roman chair and extend smoothly using glutes and spinal erectors.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 95,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Back Extension (Hyperextension)",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BARBELL",
+      "id": 40,
+      "instructions": "Brace core, sit hips back and down until thighs are at least parallel, track knees over toes, and drive up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CORE",
+          "rank": 4
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "BACK",
+          "rank": 5
+        }
+      ],
+      "name": "Barbell Back Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "BARBELL",
+      "id": 28,
+      "instructions": "Keep elbows pinned near sides. Curl bar smoothly without swinging torso and lower slowly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Barbell Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 54,
+      "instructions": "Upper back braced across bench, shins vertical at top. Drive hips to full extension and squeeze glutes hard.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HIP_THRUST",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "QUADS",
+          "rank": 3
+        }
+      ],
+      "name": "Barbell Hip Thrust",
+      "secondaryMuscleGroup": "HAMSTRINGS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "BARBELL",
+      "id": 27,
+      "instructions": "Elevate shoulders straight up toward ears without rolling, hold briefly, and lower under control.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Barbell Shrugs",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BARBELL",
+      "id": 224,
+      "instructions": "Wide grip explosive pull catching barbell locked out overhead in one fluid motion.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "BACK",
+          "rank": 3
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "QUADS",
+          "rank": 4
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 5
+        }
+      ],
+      "name": "Barbell Snatch",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "BANDS",
+      "id": 228,
+      "instructions": "Athletic half-squat stance generating rapid alternating waves.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "CARDIO",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CARDIO",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "CORE",
+          "rank": 3
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "FOREARMS",
+          "rank": 4
+        }
+      ],
+      "name": "Battle Ropes",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 81,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Behind the Back Bicep Wrist Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 71,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Behind the Back Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.6,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 178,
+      "instructions": "Hands on bench behind hips, lower smoothly until elbows reach 90 degrees, press up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "CHEST",
+          "rank": 3
+        }
+      ],
+      "name": "Bench Dips",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 1,
+      "instructions": "Retract shoulder blades, grip slightly wider than shoulder-width, lower bar to mid-chest with control, and press explosively.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Bench Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 104,
+      "instructions": "Lower dumbbells to chest level with elbows ~45 degrees, then press up and slightly inward.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Bench Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "SMITH_MACHINE",
+      "id": 105,
+      "instructions": "Align bar with mid-chest, lower smoothly to touch chest, and press to lockout.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Bench Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 13,
+      "instructions": "Hinge at hips to ~45 degrees with flat back. Pull bar toward lower ribs, squeezing shoulder blades together.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Bent-Over Barbell Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.3,
+      "defaultRestSeconds": 45,
+      "equipment": "BODYWEIGHT",
+      "id": 214,
+      "instructions": "Alternate elbow to opposite knee with deliberate oblique rotation.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Bicycle Crunch",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.7,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 189,
+      "instructions": "Feet shoulder-width, squat below parallel and stand tall.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Bodyweight Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 75,
+      "equipment": "BODYWEIGHT",
+      "id": 227,
+      "instructions": "Swing arms, explode onto plyo box landing softly in athletic stance, step down.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "CALVES",
+          "rank": 3
+        }
+      ],
+      "name": "Box Jump",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BARBELL",
+      "id": 185,
+      "instructions": "Sit back cleanly onto a box, pause briefly without relaxing tension, and explode up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 95,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "QUADS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Box Squat",
+      "secondaryMuscleGroup": "QUADS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 46,
+      "instructions": "Elevate rear foot on bench. Lower hips straight down keeping front shin stable and drive through front heel.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "LUNGE",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 95,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Bulgarian Split Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.75,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 226,
+      "instructions": "Drop to push-up, snap feet forward, and jump explosively overhead.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "CARDIO",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CARDIO",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "FULL_BODY",
+          "rank": 2
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "CHEST",
+          "rank": 3
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "QUADS",
+          "rank": 4
+        }
+      ],
+      "name": "Burpees",
+      "secondaryMuscleGroup": "FULL_BODY",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 33,
+      "instructions": "Attach straight bar or rope to low pulley. Curl with elbows fixed for steady tension.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Cable Bicep Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 5,
+      "instructions": "Step forward with slight elbow bend, bring handles together in front of chest, squeeze, and control the stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "Cable Chest Fly",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 58,
+      "instructions": "Kneel holding rope near temples. Flex spine downward curling ribs toward pelvis, not hinging at hips.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Cable Crunch",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 55,
+      "instructions": "Attach ankle cuff. Extend leg smoothly backward squeezing glute without arching lower back.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "HIP_THRUST",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 2
+        }
+      ],
+      "name": "Cable Glute Kickback",
+      "secondaryMuscleGroup": "HAMSTRINGS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 23,
+      "instructions": "Set pulley low. Sweep arm out to shoulder height maintaining constant tension throughout the motion.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Cable Lateral Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "CABLE",
+      "id": 204,
+      "instructions": "Straddle low rope pulley, hinge hips back, and snap hips forward squeezing glutes.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "BACK",
+          "rank": 3
+        }
+      ],
+      "name": "Cable Pull-Through",
+      "secondaryMuscleGroup": "HAMSTRINGS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 215,
+      "instructions": "Rotate torso diagonally across body with braced hips.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "Cable Woodchopper",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 206,
+      "instructions": "Place balls of feet on lower edge of sled and press smoothly through ankles.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CALF_RAISE",
+      "muscleGroup": "CALVES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CALVES",
+          "rank": 1
+        }
+      ],
+      "name": "Calf Press on Leg Press",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.35,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 210,
+      "instructions": "Brace forearms on pads and curl knees/legs upward under full control.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Captain\u0027s Chair Leg Raise",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 7,
+      "instructions": "Lean torso slightly forward, lower until shoulders drop slightly below elbows, then press back up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Chest Dips",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 68,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        }
+      ],
+      "name": "Chest Fly",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 134,
+      "instructions": "Lie chest-down on incline bench to eliminate momentum and isolate mid-back.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Chest-Supported Dumbbell Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 12,
+      "instructions": "Use an underhand shoulder-width grip. Pull chin cleanly over the bar and control the descent.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Chin-Ups",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 65,
+      "instructions": "Clean bar explosively to front rack, stabilize, and press cleanly overhead.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "BACK",
+          "rank": 3
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "QUADS",
+          "rank": 4
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "GLUTES",
+          "rank": 5
+        }
+      ],
+      "name": "Clean and Press",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 37,
+      "instructions": "Grip just inside shoulder width. Tuck elbows close to torso and press cleanly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Close-Grip Bench Press",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 129,
+      "instructions": "Use V-bar attachment, drive elbows straight down close to ribs for lower lat stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Close-Grip Lat Pulldown",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 166,
+      "instructions": "Brace elbow against inner thigh while seated and curl strictly for peak contraction.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Concentration Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 161,
+      "instructions": "Curl dumbbell diagonally across chest toward opposite shoulder, one arm at a time.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Cross-Body Hammer Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 91,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Crunch",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.25,
+      "defaultRestSeconds": 45,
+      "equipment": "BODYWEIGHT",
+      "id": 218,
+      "instructions": "Keep lower back pressed flat to floor while extending opposite arm and leg.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Dead Bug",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 184,
+      "instructions": "Hang freely from pull-up bar to build grip endurance and decompress spine (log seconds).",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "FOREARMS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FOREARMS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Dead Hang",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 180,
+      "equipment": "BARBELL",
+      "id": 10,
+      "instructions": "Set feet hip-width under bar, brace core tightly, keep bar close to shins, drive floor away, and lock out hips tall.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "QUADS",
+          "rank": 4
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "FOREARMS",
+          "rank": 5
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 6
+        }
+      ],
+      "name": "Deadlift",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 88,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        }
+      ],
+      "name": "Decline Bench Press",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 106,
+      "instructions": "Hook legs securely on decline bench. Lower bar to lower chest and press straight up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Decline Bench Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 107,
+      "instructions": "Lie on decline bench, lower dumbbells beside lower pecs, and press cleanly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Decline Bench Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.75,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 118,
+      "instructions": "Elevate feet on a bench to shift load onto upper chest and anterior delts.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Decline Push-Ups",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.45,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 213,
+      "instructions": "Control descent on decline bench and curl back up cleanly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Decline Sit-Up",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.65,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 119,
+      "instructions": "Form a diamond with thumbs and index fingers under chest, elbows tucked.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Diamond Push-Ups",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 208,
+      "instructions": "Hinged hip position maximizing gastrocnemius stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CALF_RAISE",
+      "muscleGroup": "CALVES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CALVES",
+          "rank": 1
+        }
+      ],
+      "name": "Donkey Calf Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.8,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 216,
+      "instructions": "Grip bench behind head and lower rigid body slowly toward bench.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "BACK",
+          "rank": 2
+        }
+      ],
+      "name": "Dragon Flag",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 159,
+      "instructions": "Supinate wrists as you curl dumbbells up and lower to full stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Dumbbell Bicep Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 113,
+      "instructions": "Open arms wide in a controlled arc until deep chest stretch, then hug dumbbells back up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "Dumbbell Chest Fly",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 38,
+      "instructions": "Hold one dumbbell with both hands overhead, lower behind head under control, and press back up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Dumbbell Overhead Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 115,
+      "instructions": "Lower one dumbbell in an arc behind your head for a deep ribcage stretch, then pull over chest.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Dumbbell Pullover",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 43,
+      "instructions": "Keep dumbbells close to legs, hinge hips backward with flat back, and contract glutes to return.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BACK",
+          "rank": 3
+        }
+      ],
+      "name": "Dumbbell Romanian Deadlift",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 156,
+      "instructions": "Hold heavy dumbbells at sides and shrug vertically without rolling.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Dumbbell Shrugs",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 174,
+      "instructions": "Neutral grip lowering dumbbells beside ears and extending cleanly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Dumbbell Skull Crushers",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "EZ_BAR",
+      "id": 29,
+      "instructions": "Grip angled handles comfortably, curl to shoulder height, squeeze, and control the eccentric.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "EZ-Bar Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 19,
+      "instructions": "Set rope at upper chest height. Pull toward forehead while externally rotating shoulders at the finish.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "BACK",
+          "rank": 2
+        }
+      ],
+      "name": "Face Pull",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 64,
+      "instructions": "Hold heavy dumbbells at sides, keep chest proud and shoulders packed, walk briskly with tight core.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "FOREARMS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FOREARMS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "CORE",
+          "rank": 3
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "QUADS",
+          "rank": 4
+        }
+      ],
+      "name": "Farmer\u0027s Walk",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 4,
+      "instructions": "Lie flat with feet planted. Lower dumbbells with control to chest level and press back up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Flat Dumbbell Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 120,
+      "instructions": "Lie on floor, lower bar until triceps gently touch floor, pause, and press.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 95,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Floor Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.5,
+      "defaultRestSeconds": 45,
+      "equipment": "BODYWEIGHT",
+      "id": 205,
+      "instructions": "Press soles of feet together on floor and bridge hips rapidly with high glute burn.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HIP_THRUST",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        }
+      ],
+      "name": "Frog Pumps",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 151,
+      "instructions": "Lift dumbbells forward to eye level with controlled descent.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        }
+      ],
+      "name": "Front Raise",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BARBELL",
+      "id": 41,
+      "instructions": "Rest bar across front delts with high elbows. Keep torso upright as you squat deep and stand tall.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "CORE",
+          "rank": 3
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BACK",
+          "rank": 4
+        }
+      ],
+      "name": "Front Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 203,
+      "instructions": "Lie on floor with bar over hips, drive through heels to full hip lockout.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HIP_THRUST",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 2
+        }
+      ],
+      "name": "Glute Bridge",
+      "secondaryMuscleGroup": "HAMSTRINGS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.75,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 200,
+      "instructions": "Extend over GHD pad then curl body upward using hamstrings and glutes.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BACK",
+          "rank": 3
+        }
+      ],
+      "name": "Glute-Ham Raise",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "KETTLEBELL",
+      "id": 53,
+      "instructions": "Hold kettlebell or dumbbell tight to chest, squat deep between knees with upright torso.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Goblet Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 140,
+      "instructions": "Bar across upper back, soft knees, hinge torso forward with flat spine and drive hips through.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "GLUTES",
+          "rank": 3
+        }
+      ],
+      "name": "Good Morning",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "MACHINE",
+      "id": 45,
+      "instructions": "Keep back firmly against pad. Control descent to full depth and drive smoothly through full foot.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Hack Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 31,
+      "instructions": "Maintain neutral thumbs-up grip throughout the curl to target brachialis and forearms.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Hammer Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 75,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Hammer Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.9,
+      "defaultRestSeconds": 120,
+      "equipment": "BODYWEIGHT",
+      "id": 157,
+      "instructions": "Kick up against wall, lower head gently toward floor/mat, and press to lockout.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Handstand Push-Up",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.35,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 209,
+      "instructions": "Tuck knees smoothly toward chest with posterior pelvic tilt.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Hanging Knee Raise",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.4,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 57,
+      "instructions": "Hang calmly without swinging. Curl pelvis upward as you raise legs or knees toward chest.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Hanging Leg Raise",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 111,
+      "instructions": "Set pulleys high, sweep handles downward and together in front of lower abdomen.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "High-to-Low Cable Fly",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 56,
+      "instructions": "Sit tall or slightly forward, press knees outward with control, and hold peak contraction.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HIP_THRUST",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        }
+      ],
+      "name": "Hip Abduction Machine",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 195,
+      "instructions": "Squeeze pads together smoothly with inner thighs and control the stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "LEGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "LEGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        }
+      ],
+      "name": "Hip Adduction Machine",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.4,
+      "defaultRestSeconds": 45,
+      "equipment": "BODYWEIGHT",
+      "id": 219,
+      "instructions": "Flatten lower back to floor with arms overhead and legs hovering (log seconds).",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Hollow Body Hold",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 2,
+      "instructions": "Set bench to 30 degrees. Lower dumbbells toward upper chest keeping elbows at ~45 degrees, then press up and slightly inward.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Incline Bench Press",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 3,
+      "instructions": "Set bench to 30 degrees. Lower barbell to upper chest and press smoothly to lockout.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Incline Bench Press",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 67,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Incline Bench Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "SMITH_MACHINE",
+      "id": 235,
+      "instructions": "Set bench to 30 degrees under Smith bar. Lower slowly to upper chest and drive up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Incline Bench Press",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 89,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        }
+      ],
+      "name": "Incline Chest Press",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 30,
+      "instructions": "Lie back on a 45-degree incline bench letting arms hang straight down for a deep long-head stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Incline Dumbbell Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 114,
+      "instructions": "On a 30-degree incline bench, arc dumbbells wide with soft elbows and squeeze upper chest.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "Incline Dumbbell Fly",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 109,
+      "instructions": "Keep upper back glued to pad and press upward emphasizing upper pec fibers.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Incline Machine Chest Press",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.45,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 117,
+      "instructions": "Place hands on an elevated bench, lower chest to edge, and press cleanly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Incline Push-Ups",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.6,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 138,
+      "instructions": "Hang under waist-high bar with straight body and pull chest to bar.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Inverted Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 95,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        }
+      ],
+      "name": "Iso-Lateral Chest Press",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 92,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        }
+      ],
+      "name": "Iso-Lateral High Row",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 135,
+      "instructions": "Plate-loaded machine row allowing independent arm paths for balanced back thickness.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Iso-Lateral Machine Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 102,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        }
+      ],
+      "name": "Iso-Lateral Row",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 180,
+      "instructions": "Hybrid close-grip press and skull crusher lowering bar toward chin/neck.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        }
+      ],
+      "name": "JM Press",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.5,
+      "defaultRestSeconds": 45,
+      "equipment": "BODYWEIGHT",
+      "id": 233,
+      "instructions": "Light quick bounces off balls of feet spinning rope from wrists.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "CARDIO",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CARDIO",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "CALVES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Jump Rope",
+      "secondaryMuscleGroup": "CALVES",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "KETTLEBELL",
+      "id": 220,
+      "instructions": "Full front squat seamlessly driving straight into an overhead press.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 3
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 4
+        }
+      ],
+      "name": "Kettlebell Goblet Thruster",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "KETTLEBELL",
+      "id": 63,
+      "instructions": "Explosive hip hinge, snap hips forward to float bell to chest height with relaxed arms.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BACK",
+          "rank": 3
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Kettlebell Swing",
+      "secondaryMuscleGroup": "HAMSTRINGS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 217,
+      "instructions": "Support bodyweight on parallettes or floor holding legs straight out (log seconds).",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "QUADS",
+          "rank": 3
+        }
+      ],
+      "name": "L-Sit",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "BARBELL",
+      "id": 148,
+      "instructions": "Kneel or stand and press barbell sleeve upward at an angle with one hand.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Landmine Single-Arm Press",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 14,
+      "instructions": "Lock thighs under pad, lean back slightly, pull bar to upper chest leading with elbows, and control the return.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Lat Pulldown",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 22,
+      "instructions": "Raise dumbbells slightly forward of torso to shoulder height with soft elbows, pause, and lower slowly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 25,
+          "muscleGroup": "BACK",
+          "rank": 2
+        }
+      ],
+      "name": "Lateral Raise",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 69,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Lateral Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 78,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Lateral Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 48,
+      "instructions": "Align knee joint with machine pivot. Extend legs fully, squeeze quads briefly, and lower slowly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        }
+      ],
+      "name": "Leg Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "MACHINE",
+      "id": 44,
+      "instructions": "Place feet shoulder-width on sled. Lower until deep knee bend without lower back lifting, then press up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Leg Press",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 77,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        }
+      ],
+      "name": "Low Cable Fly Crossovers",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 110,
+      "instructions": "Set pulleys low, scoop arms upward and inward to upper chest height.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "Low-to-High Cable Fly",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 50,
+      "instructions": "Keep hips pressed into pad. Curl heels toward glutes smoothly without jerking.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 25,
+          "muscleGroup": "CALVES",
+          "rank": 2
+        }
+      ],
+      "name": "Lying Leg Curl",
+      "secondaryMuscleGroup": "CALVES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 211,
+      "instructions": "Round torso forward focusing purely on rectus abdominis contraction.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Machine Ab Crunch",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 9,
+      "instructions": "Align handles with mid-chest. Press forward without locking elbows aggressively and return slowly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Machine Chest Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 201,
+      "instructions": "Strap belt securely and drive hips to full extension with a 1-second pause at top.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HIP_THRUST",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 2
+        }
+      ],
+      "name": "Machine Hip Thrust",
+      "secondaryMuscleGroup": "HAMSTRINGS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 149,
+      "instructions": "Drive elbows outward against pads to shoulder level without shrugging traps.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Machine Lateral Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 165,
+      "instructions": "Align elbow joint with machine cam and curl through full range.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Machine Preacher Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 146,
+      "instructions": "Adjust seat so handles align with shoulders, press cleanly to full range.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Machine Shoulder Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "BARBELL",
+      "id": 137,
+      "instructions": "Stand perpendicular to landmine barbell and row sleeve up with one hand.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BICEPS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "FOREARMS",
+          "rank": 4
+        }
+      ],
+      "name": "Meadows Row",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BODYWEIGHT",
+      "id": 128,
+      "instructions": "Explosive high pull transitioning over the bar into a straight-bar dip.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "CHEST",
+          "rank": 3
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 4
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CORE",
+          "rank": 5
+        }
+      ],
+      "name": "Muscle-Up",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 99,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        }
+      ],
+      "name": "Negative Pull Up",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 126,
+      "instructions": "Palms facing each other for shoulder-friendly vertical pulling.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Neutral-Grip Pull-Ups",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.8,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 199,
+      "instructions": "Anchor ankles and lower torso forward as slowly as possible using hamstrings.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Nordic Hamstring Curl",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 20,
+      "instructions": "Brace glutes and abs, press bar vertically past face and lock out directly over mid-foot.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "CORE",
+          "rank": 3
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CHEST",
+          "rank": 4
+        }
+      ],
+      "name": "Overhead Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 76,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Overhead Press",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 86,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Overhead Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 35,
+      "instructions": "Face away from pulley, lean slightly forward, extend elbows overhead emphasizing the stretched position.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Overhead Tricep Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 79,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Overhead Triceps Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 45,
+      "equipment": "CABLE",
+      "id": 62,
+      "instructions": "Stand sideways to cable. Press handle straight out from chest resisting rotational pull.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Pallof Press",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 6,
+      "instructions": "Keep chest tall and shoulders down. Bring pads together smoothly and pause briefly at peak contraction.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "Pec Deck Machine",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 131,
+      "instructions": "Torso parallel to floor, pull explosively from dead stop on floor every rep.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Pendlay Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "MACHINE",
+      "id": 187,
+      "instructions": "Arc through deep knee-dominant squat keeping heels planted.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        }
+      ],
+      "name": "Pendulum Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.7,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 158,
+      "instructions": "Hips high in inverted V, lower crown of head forward of hands and press back.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "CHEST",
+          "rank": 3
+        }
+      ],
+      "name": "Pike Push-Up",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 190,
+      "instructions": "Single-leg squat descending to full depth with free leg extended forward.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Pistol Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.5,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 60,
+      "instructions": "Forearms under shoulders, squeeze glutes and brace abs. Hold a rigid line (log seconds as reps).",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "GLUTES",
+          "rank": 3
+        }
+      ],
+      "name": "Plank",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "PLATE",
+      "id": 152,
+      "instructions": "Grip weight plate at 3 and 9 o\u0027clock and raise smoothly to eye height.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Plate Front Raise",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BARBELL",
+      "id": 223,
+      "instructions": "Triple extension through ankles, knees, and hips catching bar cleanly on front delts.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "BACK",
+          "rank": 4
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "QUADS",
+          "rank": 5
+        }
+      ],
+      "name": "Power Clean",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "EZ_BAR",
+      "id": 32,
+      "instructions": "Rest upper arms solidly on preacher pad. Curl smoothly and lower almost to full extension.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Preacher Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 93,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Preacher Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "EZ_BAR",
+      "id": 163,
+      "instructions": "Lock upper arms on preacher pad to eliminate momentum; lower almost to full extension.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Preacher Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 73,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "BICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Pull Up (Weighted)",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BODYWEIGHT",
+      "id": 11,
+      "instructions": "Grip slightly wider than shoulder-width. Pull chest toward bar by driving elbows down, then lower to full hang.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Pull-Ups",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 142,
+      "instructions": "Quarter-dip at knees and drive explosively to launch barbell overhead.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "QUADS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Push Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.65,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 8,
+      "instructions": "Keep body in a straight line from head to heels. Lower chest to floor and push to full extension.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Push-Ups",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BARBELL",
+      "id": 124,
+      "instructions": "Pull barbell from knee-height safeties focusing on upper back thickness and lockout strength.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Rack Pull",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 24,
+      "instructions": "Hinge forward at hips. Raise dumbbells out to sides focusing on posterior deltoids rather than traps.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "BACK",
+          "rank": 2
+        }
+      ],
+      "name": "Rear Delt Fly",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 70,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Rear Delt Reverse Fly",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 141,
+      "instructions": "Hold plank on dumbbells and row one arm at a time without hips rotating.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 90,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Renegade Row",
+      "secondaryMuscleGroup": "CORE",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 45,
+      "equipment": "BANDS",
+      "id": 66,
+      "instructions": "Hold band at shoulder height with straight arms and pull apart until band touches chest.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "BACK",
+          "rank": 2
+        }
+      ],
+      "name": "Resistance Band Pull-Apart",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "BARBELL",
+      "id": 169,
+      "instructions": "Overhand pronated grip to heavily target brachioradialis and forearm extensors.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "FOREARMS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FOREARMS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Reverse Barbell Curl",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 87,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "FLY",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Reverse Fly Single Arm",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 191,
+      "instructions": "Step backward with knee-friendly shin angle and drive up through front foot.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "LUNGE",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "QUADS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Reverse Lunge",
+      "secondaryMuscleGroup": "QUADS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 25,
+      "instructions": "Sit facing pad. Sweep arms back smoothly while keeping shoulders depressed.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "FLY",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BACK",
+          "rank": 2
+        }
+      ],
+      "name": "Reverse Pec Deck",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 45,
+      "equipment": "BARBELL",
+      "id": 182,
+      "instructions": "Rest forearms palms-down and extend wrists upward to build forearm extensors.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "FOREARMS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FOREARMS",
+          "rank": 1
+        }
+      ],
+      "name": "Reverse Wrist Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 94,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        }
+      ],
+      "name": "Ring Dips",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 42,
+      "instructions": "Soft knees, push hips straight back keeping bar dragging along thighs until strong hamstring stretch, then drive hips forward.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BACK",
+          "rank": 3
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "FOREARMS",
+          "rank": 4
+        }
+      ],
+      "name": "Romanian Deadlift",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 162,
+      "instructions": "Low pulley rope curl with neutral grip and constant cable tension.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Rope Hammer Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 230,
+      "instructions": "Sequence: legs drive, hip hinge, arm pull — reverse smoothly on recovery.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "CARDIO",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CARDIO",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "QUADS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 4
+        }
+      ],
+      "name": "Rowing Machine",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 45,
+      "equipment": "DUMBBELL",
+      "id": 61,
+      "instructions": "Lean back slightly with braced torso. Rotate ribcage side to side under control.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        }
+      ],
+      "name": "Russian Twist",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 15,
+      "instructions": "Keep torso upright. Pull handle to abdomen, squeeze mid-back for a beat, and allow a controlled stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Seated Cable Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 85,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Seated Cable Row - Bar Grip",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 52,
+      "instructions": "Full range of motion with slow eccentric and brief pause at bottom to remove bounce.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CALF_RAISE",
+      "muscleGroup": "CALVES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CALVES",
+          "rank": 1
+        }
+      ],
+      "name": "Seated Calf Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "MACHINE",
+      "id": 179,
+      "instructions": "Press handles straight down keeping shoulders depressed and elbows tucked.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        }
+      ],
+      "name": "Seated Dip Machine",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 150,
+      "instructions": "Sit upright on bench to remove leg swing and strictly isolate side delts.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Seated Dumbbell Lateral Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 21,
+      "instructions": "Sit upright against bench. Press dumbbells overhead without arching lower back excessively.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "CHEST",
+          "rank": 3
+        }
+      ],
+      "name": "Seated Dumbbell Shoulder Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 49,
+      "instructions": "Lock lap pad firmly over thighs. Curl ankles beneath seat and control the return.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 25,
+          "muscleGroup": "CALVES",
+          "rank": 2
+        }
+      ],
+      "name": "Seated Leg Curl",
+      "secondaryMuscleGroup": "CALVES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 143,
+      "instructions": "Sit upright against back support and press barbell from collarbone to lockout.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CHEST",
+          "rank": 3
+        }
+      ],
+      "name": "Seated Overhead Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 84,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "FOREARMS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FOREARMS",
+          "rank": 1
+        }
+      ],
+      "name": "Seated Palms Up Wrist Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 74,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Seated Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 97,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        }
+      ],
+      "name": "Seated Shoulder Press",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 90,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "GENERAL",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        }
+      ],
+      "name": "Seated Wrist Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 82,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Shoulder Press (Machine Plates)",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.45,
+      "defaultRestSeconds": 45,
+      "equipment": "BODYWEIGHT",
+      "id": 212,
+      "instructions": "Hold straight lateral bridge on one forearm (log seconds per side).",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CORE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        }
+      ],
+      "name": "Side Plank",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 103,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "GENERAL",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Single Arm Cable Crossover",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 83,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        }
+      ],
+      "name": "Single Arm Lat Pulldown",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 80,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Single Arm Lateral Raise",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 101,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Single Arm Triceps Pushdown",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 168,
+      "instructions": "Face away from low pulley with arm behind torso for loaded long-head stretch.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Single-Arm Bayesian Cable Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 112,
+      "instructions": "Brace stance and sweep one handle across midline for deep pec contraction.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "FLY",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "CORE",
+          "rank": 2
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Arm Cable Chest Fly",
+      "secondaryMuscleGroup": "CORE",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 153,
+      "instructions": "Pull high/mid cable diagonally back across body with straight arm.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "FLY",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BACK",
+          "rank": 2
+        }
+      ],
+      "name": "Single-Arm Cable Rear Delt Fly",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "CABLE",
+      "id": 133,
+      "instructions": "Row one handle to hip while keeping torso square and resisting twist.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Arm Cable Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 172,
+      "instructions": "Extend one arm downward smoothly with elbow fixed at side.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Single-Arm Cable Tricep Pushdown",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 108,
+      "instructions": "Brace abs hard to resist torso rotation while pressing one dumbbell at a time.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 3
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 4
+        }
+      ],
+      "name": "Single-Arm Dumbbell Chest Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 175,
+      "instructions": "Lower dumbbell behind head one arm at a time keeping elbow pointing up.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Single-Arm Dumbbell Overhead Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 145,
+      "instructions": "Press one dumbbell overhead while bracing obliques to stay tall.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Arm Dumbbell Overhead Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 164,
+      "instructions": "Isolate one bicep over the preacher pad with slow eccentric.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Single-Arm Dumbbell Preacher Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 16,
+      "instructions": "Brace one hand on bench. Pull dumbbell toward hip while keeping torso square and back neutral.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Arm Dumbbell Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 45,
+      "equipment": "DUMBBELL",
+      "id": 183,
+      "instructions": "Isolate one forearm over knee or bench for full wrist flexion.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CURL",
+      "muscleGroup": "FOREARMS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FOREARMS",
+          "rank": 1
+        }
+      ],
+      "name": "Single-Arm Dumbbell Wrist Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "CABLE",
+      "id": 236,
+      "instructions": "Pull D-handle down to hip one arm at a time with full overhead lat stretch.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Arm Lat Pulldown",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "MACHINE",
+      "id": 136,
+      "instructions": "Row one side at a time focusing on deep scapular protraction and retraction.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Single-Arm Machine Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 173,
+      "instructions": "Extend one arm overhead or diagonally across for strict unilateral long-head work.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Single-Arm Overhead Cable Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 222,
+      "instructions": "Carry one heavy weight at side walking upright without leaning.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "HINGE",
+      "muscleGroup": "CORE",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CORE",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "BACK",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Arm Suitcase Carry",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 198,
+      "instructions": "Curl one leg at a time keeping hips flat against bench.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        }
+      ],
+      "name": "Single-Leg Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 194,
+      "instructions": "Extend one leg at a time for focused quad isolation.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "LEG_EXT_CURL",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        }
+      ],
+      "name": "Single-Leg Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.65,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 202,
+      "instructions": "Drive hips up on one foot keeping pelvis level throughout.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "HIP_THRUST",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Leg Hip Thrust",
+      "secondaryMuscleGroup": "HAMSTRINGS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 188,
+      "instructions": "Press sled with one leg at a time to fix side-to-side imbalances.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Leg Press",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 196,
+      "instructions": "Hinge on one leg extending rear leg behind you for balance and unilateral hamstring strength.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "HINGE",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 95,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Single-Leg Romanian Deadlift",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 45,
+      "equipment": "DUMBBELL",
+      "id": 207,
+      "instructions": "Stand on a step on one foot holding a dumbbell; full stretch to peak squeeze.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "CALF_RAISE",
+      "muscleGroup": "CALVES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CALVES",
+          "rank": 1
+        }
+      ],
+      "name": "Single-Leg Standing Calf Raise",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.7,
+      "defaultRestSeconds": 60,
+      "equipment": "BODYWEIGHT",
+      "id": 193,
+      "instructions": "Push knees far forward while leaning torso back in a straight line for deep quad stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "CORE",
+          "rank": 2
+        }
+      ],
+      "name": "Sissy Squat",
+      "secondaryMuscleGroup": "CORE",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "EZ_BAR",
+      "id": 36,
+      "instructions": "Lower bar toward forehead or slightly behind head keeping upper arms angled slightly back, then extend.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 25,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Skull Crushers",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 229,
+      "instructions": "Low forward lean, drive powerfully through balls of feet.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "CALVES",
+          "rank": 3
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "CARDIO",
+          "rank": 4
+        }
+      ],
+      "name": "Sled Push",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "SMITH_MACHINE",
+      "id": 147,
+      "instructions": "Press guided bar straight overhead from upper chest height.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Smith Machine Overhead Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "SMITH_MACHINE",
+      "id": 186,
+      "instructions": "Place feet slightly forward for deep knee flexion and intense quad stimulus.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "SQUAT",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Smith Machine Squat",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 167,
+      "instructions": "Lie chest-down over incline bench letting arms hang vertically for peak tension at top.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Spider Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 232,
+      "instructions": "Full foot steps without leaning weight heavily on handrails.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "CARDIO",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CARDIO",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "QUADS",
+          "rank": 3
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "CALVES",
+          "rank": 4
+        }
+      ],
+      "name": "StairMaster",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 51,
+      "instructions": "Pause at bottom for a full Achilles stretch, drive up onto balls of feet, and hold top squeeze.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CALF_RAISE",
+      "muscleGroup": "CALVES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CALVES",
+          "rank": 1
+        }
+      ],
+      "name": "Standing Calf Raise",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 144,
+      "instructions": "Keep ribs down and glutes tight while pressing dumbbells overhead.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Standing Dumbbell Shoulder Press",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "DUMBBELL",
+      "id": 192,
+      "instructions": "Drive strictly through top leg on a sturdy box without pushing off bottom foot.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "LUNGE",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "QUADS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Step-Ups",
+      "secondaryMuscleGroup": "QUADS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 197,
+      "instructions": "Pull from floor with nearly straight legs maximizing posterior-chain stretch.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "HAMSTRINGS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "BACK",
+          "rank": 3
+        }
+      ],
+      "name": "Stiff-Legged Deadlift",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 18,
+      "instructions": "With soft elbows and braced core, sweep the bar down in an arc toward thighs focusing purely on lats.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "CORE",
+          "rank": 3
+        }
+      ],
+      "name": "Straight-Arm Cable Pulldown",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 180,
+      "equipment": "BARBELL",
+      "id": 122,
+      "instructions": "Take a wide stance with toes angled out, upright torso, wedge hips close and drive straight up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "GLUTES",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "GLUTES",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "QUADS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "BACK",
+          "rank": 3
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 4
+        }
+      ],
+      "name": "Sumo Deadlift",
+      "secondaryMuscleGroup": "QUADS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "PLATE",
+      "id": 121,
+      "instructions": "Crush weight plates between palms at chest level and press straight forward.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 30,
+          "muscleGroup": "TRICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Svend Press",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 17,
+      "instructions": "Brace chest on pad or hinge with neutral spine. Pull handles back and squeeze lats and rhomboids.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "T-Bar Row",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BARBELL",
+      "id": 225,
+      "instructions": "Front squat directly into an explosive overhead press.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "GLUTES",
+          "rank": 3
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "TRICEPS",
+          "rank": 4
+        }
+      ],
+      "name": "Thruster",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BARBELL",
+      "id": 123,
+      "instructions": "Stand centered inside hex bar, neutral grip, brace spine and drive through full foot.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "HINGE",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 95,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 95,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 3
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 4
+        }
+      ],
+      "name": "Trap Bar Deadlift",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "MACHINE",
+      "id": 231,
+      "instructions": "Maintain rhythmic cadence and upright posture.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CARDIO",
+      "muscleGroup": "CARDIO",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CARDIO",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "QUADS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "CALVES",
+          "rank": 3
+        },
+        {
+          "activationPercent": 60,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 4
+        }
+      ],
+      "name": "Treadmill Running",
+      "secondaryMuscleGroup": "QUADS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BODYWEIGHT",
+      "id": 39,
+      "instructions": "Keep torso upright and elbows tucked back. Lower to 90 degrees and drive back up.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "CHEST",
+          "rank": 2
+        },
+        {
+          "activationPercent": 45,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Tricep Dips",
+      "secondaryMuscleGroup": "CHEST",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 176,
+      "instructions": "Hinge forward, hold upper arm parallel to floor, extend elbow back and squeeze.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Tricep Kickback",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 177,
+      "instructions": "Smooth constant-tension single-arm kickback from low pulley.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Tricep Kickback",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 34,
+      "instructions": "Pin elbows to ribs. Extend arms downward and gently spread rope ends apart at lockout.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Tricep Rope Pushdown",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 171,
+      "instructions": "Use straight or V-bar at high pulley; extend elbows fully without leaning over bar.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Tricep Straight-Bar Pushdown",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 96,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": true,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Triceps Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "MACHINE",
+      "id": 98,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Triceps Extension",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "BARBELL",
+      "id": 72,
+      "instructions": "Imported from Hevy",
+      "isCustom": true,
+      "isUnilateral": false,
+      "movementType": "TRICEP_EXT",
+      "muscleGroup": "TRICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "TRICEPS",
+          "rank": 1
+        }
+      ],
+      "name": "Triceps Pushdown",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "KETTLEBELL",
+      "id": 221,
+      "instructions": "Keep kettlebell locked overhead with eyes on bell from lying to standing and back.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "OVERHEAD_PRESS",
+      "muscleGroup": "FULL_BODY",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FULL_BODY",
+          "rank": 1
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 85,
+          "muscleGroup": "CORE",
+          "rank": 3
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "GLUTES",
+          "rank": 4
+        }
+      ],
+      "name": "Turkish Get-Up",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 130,
+      "instructions": "Supinated shoulder-width grip pulling toward collarbone.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        }
+      ],
+      "name": "Underhand Lat Pulldown",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 75,
+      "equipment": "BARBELL",
+      "id": 154,
+      "instructions": "Shoulder-width grip, lead with elbows upward to lower chest height.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 40,
+          "muscleGroup": "BICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Upright Row",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "CABLE",
+      "id": 155,
+      "instructions": "Pull rope or straight bar smoothly up keeping elbows above wrists.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "LATERAL_RAISE",
+      "muscleGroup": "SHOULDERS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "SHOULDERS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 65,
+          "muscleGroup": "BACK",
+          "rank": 2
+        },
+        {
+          "activationPercent": 35,
+          "muscleGroup": "BICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Upright Row",
+      "secondaryMuscleGroup": "BACK",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "DUMBBELL",
+      "id": 47,
+      "instructions": "Take controlled strides lowering back knee gently toward floor, then drive forward into the next step.",
+      "isCustom": false,
+      "isUnilateral": true,
+      "movementType": "LUNGE",
+      "muscleGroup": "QUADS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "QUADS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 90,
+          "muscleGroup": "GLUTES",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "HAMSTRINGS",
+          "rank": 3
+        }
+      ],
+      "name": "Walking Lunges",
+      "secondaryMuscleGroup": "GLUTES",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 120,
+      "equipment": "BODYWEIGHT",
+      "id": 116,
+      "instructions": "Attach dip belt or hold dumbbell between feet; lean forward and dip with full control.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "BENCH_PRESS",
+      "muscleGroup": "CHEST",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "CHEST",
+          "rank": 1
+        },
+        {
+          "activationPercent": 75,
+          "muscleGroup": "TRICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "SHOULDERS",
+          "rank": 3
+        }
+      ],
+      "name": "Weighted Chest Dips",
+      "secondaryMuscleGroup": "TRICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 1.0,
+      "defaultRestSeconds": 150,
+      "equipment": "BODYWEIGHT",
+      "id": 125,
+      "instructions": "Add weight via dip belt; pull smoothly from dead hang to upper chest.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "PULL_UP",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 70,
+          "muscleGroup": "BICEPS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "FOREARMS",
+          "rank": 3
+        }
+      ],
+      "name": "Weighted Pull-Ups",
+      "secondaryMuscleGroup": "BICEPS",
+      "usesBodyweight": true
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 90,
+      "equipment": "CABLE",
+      "id": 132,
+      "instructions": "Pull wide bar to mid-chest with flared elbows targeting traps, rhomboids, and rear delts.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "ROW",
+      "muscleGroup": "BACK",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BACK",
+          "rank": 1
+        },
+        {
+          "activationPercent": 55,
+          "muscleGroup": "SHOULDERS",
+          "rank": 2
+        },
+        {
+          "activationPercent": 50,
+          "muscleGroup": "BICEPS",
+          "rank": 3
+        }
+      ],
+      "name": "Wide-Grip Seated Cable Row",
+      "secondaryMuscleGroup": "SHOULDERS",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 45,
+      "equipment": "BARBELL",
+      "id": 181,
+      "instructions": "Rest forearms across bench palms-up, let bar roll to fingers, curl wrists upward.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "FOREARMS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "FOREARMS",
+          "rank": 1
+        }
+      ],
+      "name": "Wrist Curl",
+      "usesBodyweight": false
+    },
+    {
+      "backupExerciseIds": [],
+      "bodyweightFactor": 0.0,
+      "defaultRestSeconds": 60,
+      "equipment": "DUMBBELL",
+      "id": 170,
+      "instructions": "Curl up palms-up, rotate to palms-down at top, and lower slowly.",
+      "isCustom": false,
+      "isUnilateral": false,
+      "movementType": "CURL",
+      "muscleGroup": "BICEPS",
+      "muscleRanks": [
+        {
+          "activationPercent": 100,
+          "muscleGroup": "BICEPS",
+          "rank": 1
+        },
+        {
+          "activationPercent": 80,
+          "muscleGroup": "FOREARMS",
+          "rank": 2
+        }
+      ],
+      "name": "Zottman Curl",
+      "secondaryMuscleGroup": "FOREARMS",
+      "usesBodyweight": false
+    }
+  ],
+  "exportedAtMillis": 1795809008821,
+  "label": "exercise update 27.11.2026 (3)",
+  "version": 1
+}
