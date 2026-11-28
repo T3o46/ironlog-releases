@@ -768,43 +768,58 @@ fun ExercisePreviewDialog(
         )
     }
     val chronological = remember(filteredHistory) { filteredHistory.reversed() }
-    val e1rmPoints = remember(chronological, unit) {
+    val e1rmPoints = remember(chronological, unit, exercise.usesBodyweight) {
         chronological.map {
             ChartPoint(
                 label = if (it.workoutId == AnalyticsEngine.LIVE_WORKOUT_ID) "Live" else Formatters.formatShortDate(it.dateMillis),
-                value = Formatters.kgToDisplay(it.bestE1RmKg, unit).toFloat()
+                value = Formatters.kgToDisplay(it.bestE1RmKg, unit).toFloat(),
+                detail = if (exercise.usesBodyweight && it.effectiveBwLoadKg > 0.0 && it.bestE1RmKg > 0.0) {
+                    "${Formatters.formatWeight(it.bestE1RmKg, unit)} (${Formatters.formatBodyweightLoadParts(it.effectiveBwLoadKg, it.bestE1RmAddedWeightKg, unit)})"
+                } else null,
+                timestampMillis = it.dateMillis
             )
         }
     }
-    val maxWeightPoints = remember(chronological, unit) {
+    val maxWeightPoints = remember(chronological, unit, exercise.usesBodyweight) {
         chronological.map {
             ChartPoint(
                 label = if (it.workoutId == AnalyticsEngine.LIVE_WORKOUT_ID) "Live" else Formatters.formatShortDate(it.dateMillis),
-                value = Formatters.kgToDisplay(it.maxWeightKg, unit).toFloat()
+                value = Formatters.kgToDisplay(it.maxWeightKg, unit).toFloat(),
+                detail = if (exercise.usesBodyweight && it.effectiveBwLoadKg > 0.0 && it.maxWeightKg > 0.0) {
+                    Formatters.formatBodyweightLoadBreakdown(it.effectiveBwLoadKg, it.maxAddedWeightKg, it.maxWeightKg, unit)
+                } else null,
+                timestampMillis = it.dateMillis
             )
         }
     }
-    val bestSetVolumePoints = remember(chronological, unit) {
+    val bestSetVolumePoints = remember(chronological, unit, exercise.usesBodyweight) {
         chronological.map {
             ChartPoint(
                 label = if (it.workoutId == AnalyticsEngine.LIVE_WORKOUT_ID) "Live" else Formatters.formatShortDate(it.dateMillis),
                 value = Formatters.kgToDisplay(it.bestSetVolumeKg, unit).toFloat(),
                 detail = if (it.bestSetVolumeReps > 0 && it.bestSetVolumeLoadKg > 0.0) {
                     Formatters.formatBestSetVolumeBreakdown(
-                        it.bestSetVolumeReps,
-                        it.bestSetVolumeLoadKg,
-                        it.bestSetVolumeKg,
-                        unit
+                        reps = it.bestSetVolumeReps,
+                        loadKg = it.bestSetVolumeLoadKg,
+                        volumeKg = it.bestSetVolumeKg,
+                        unit = unit,
+                        bwLoadKg = if (exercise.usesBodyweight) it.effectiveBwLoadKg else 0.0,
+                        addedKg = it.bestSetVolumeAddedWeightKg
                     )
-                } else null
+                } else null,
+                timestampMillis = it.dateMillis
             )
         }
     }
-    val volumePoints = remember(chronological, unit) {
+    val volumePoints = remember(chronological, unit, exercise.usesBodyweight) {
         chronological.map {
             ChartPoint(
                 label = if (it.workoutId == AnalyticsEngine.LIVE_WORKOUT_ID) "Live" else Formatters.formatShortDate(it.dateMillis),
-                value = Formatters.kgToDisplay(it.totalVolumeKg, unit).toFloat()
+                value = Formatters.kgToDisplay(it.totalVolumeKg, unit).toFloat(),
+                detail = if (exercise.usesBodyweight && it.effectiveBwLoadKg > 0.0 && it.totalVolumeKg > 0.0) {
+                    "${Formatters.formatWeight(it.totalVolumeKg, unit)} (${Formatters.formatBodyweightLoadParts(it.effectiveBwLoadKg, it.maxAddedWeightKg, unit)})"
+                } else null,
+                timestampMillis = it.dateMillis
             )
         }
     }
@@ -814,7 +829,8 @@ fun ExercisePreviewDialog(
             chronological.map {
                 ChartPoint(
                     label = if (it.workoutId == AnalyticsEngine.LIVE_WORKOUT_ID) "Live" else Formatters.formatShortDate(it.dateMillis),
-                    value = Formatters.kgToDisplay(it.bodyweightKg, unit).toFloat()
+                    value = Formatters.kgToDisplay(it.bodyweightKg, unit).toFloat(),
+                    timestampMillis = it.dateMillis
                 )
             }
         } else null
@@ -972,7 +988,9 @@ fun ExercisePreviewDialog(
                                             backgroundPoints = bodyweightPoints,
                                             backgroundLineColor = bwOverlayColor,
                                             backgroundLabel = "BW",
-                                            backgroundValueFormatter = bwValueFormatter
+                                            backgroundValueFormatter = bwValueFormatter,
+                                            chartTitle = "${exercise.name} • Est. 1RM",
+                                            chartSubtitle = selectedGym ?: "All Gyms"
                                         )
                                         1 -> LineTrendChart(
                                             points = maxWeightPoints,
@@ -982,7 +1000,9 @@ fun ExercisePreviewDialog(
                                             backgroundPoints = bodyweightPoints,
                                             backgroundLineColor = bwOverlayColor,
                                             backgroundLabel = "BW",
-                                            backgroundValueFormatter = bwValueFormatter
+                                            backgroundValueFormatter = bwValueFormatter,
+                                            chartTitle = "${exercise.name} • Max Load",
+                                            chartSubtitle = selectedGym ?: "All Gyms"
                                         )
                                         2 -> LineTrendChart(
                                             points = bestSetVolumePoints,
@@ -992,7 +1012,9 @@ fun ExercisePreviewDialog(
                                             backgroundPoints = bodyweightPoints,
                                             backgroundLineColor = bwOverlayColor,
                                             backgroundLabel = "BW",
-                                            backgroundValueFormatter = bwValueFormatter
+                                            backgroundValueFormatter = bwValueFormatter,
+                                            chartTitle = "${exercise.name} • Best Set Volume",
+                                            chartSubtitle = selectedGym ?: "All Gyms"
                                         )
                                         else -> LineTrendChart(
                                             points = volumePoints,
@@ -1002,7 +1024,9 @@ fun ExercisePreviewDialog(
                                             backgroundPoints = bodyweightPoints,
                                             backgroundLineColor = bwOverlayColor,
                                             backgroundLabel = "BW",
-                                            backgroundValueFormatter = bwValueFormatter
+                                            backgroundValueFormatter = bwValueFormatter,
+                                            chartTitle = "${exercise.name} • Session Volume",
+                                            chartSubtitle = selectedGym ?: "All Gyms"
                                         )
                                     }
                                 }
@@ -1094,7 +1118,11 @@ fun ExercisePreviewDialog(
                                                     )
                                                     Text(
                                                         text = if (set.weightKg > 0.0) {
-                                                            "${Formatters.formatWeight(set.weightKg, unit)} × $repLabel"
+                                                            if (exercise.usesBodyweight) {
+                                                                "BW + ${Formatters.formatWeight(set.weightKg, unit)} × $repLabel"
+                                                            } else {
+                                                                "${Formatters.formatWeight(set.weightKg, unit)} × $repLabel"
+                                                            }
                                                         } else if (exercise.usesBodyweight) {
                                                             "BW × $repLabel"
                                                         } else {

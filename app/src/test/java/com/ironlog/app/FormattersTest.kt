@@ -96,5 +96,21 @@ class FormattersTest {
             "10 × 52.25 kg = 522.5 kg",
             Formatters.formatBestSetVolumeBreakdown(10, 52.25, 522.5, WeightUnit.KG)
         )
+        assertEquals(
+            "12 × (BW 80 + 15 kg) = 1140 kg",
+            Formatters.formatBestSetVolumeBreakdown(12, 95.0, 1140.0, WeightUnit.KG, bwLoadKg = 80.0, addedKg = 15.0)
+        )
+    }
+
+    @Test
+    fun formatBodyweightLoadBreakdown_formatsWithAndWithoutAddedWeight() {
+        assertEquals(
+            "BW 80 + 15 kg = 95 kg",
+            Formatters.formatBodyweightLoadBreakdown(80.0, 15.0, 95.0, WeightUnit.KG)
+        )
+        assertEquals(
+            "BW 80 kg",
+            Formatters.formatBodyweightLoadBreakdown(80.0, 0.0, 80.0, WeightUnit.KG)
+        )
     }
 }

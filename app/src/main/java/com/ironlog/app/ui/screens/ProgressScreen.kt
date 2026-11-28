@@ -340,7 +340,9 @@ private fun AnalyticsTabContent(
                         points = sessionVolPoints,
                         lineColor = sessionVolColor,
                         valueFormatter = { "${Formatters.formatNumber(it)} ${unit.label}" },
-                        emptyMessage = "Log workouts to chart per-session volume"
+                        emptyMessage = "Log workouts to chart per-session volume",
+                        chartTitle = "Session Volume • ${selectedRoutine ?: "All Routines"}",
+                        chartSubtitle = selectedGym ?: "All Gyms"
                     )
                 }
             }
@@ -493,7 +495,8 @@ private fun BodyMeasurementsTabContent(
             .map {
                 ChartPoint(
                     label = Formatters.formatShortDate(it.dateMillis),
-                    value = Formatters.kgToDisplay(it.weightKg!!, unit).toFloat()
+                    value = Formatters.kgToDisplay(it.weightKg!!, unit).toFloat(),
+                    timestampMillis = it.dateMillis
                 )
             }
     }
@@ -572,7 +575,8 @@ private fun BodyMeasurementsTabContent(
                         points = weightPoints,
                         lineColor = EmeraldGreen,
                         valueFormatter = { "${Formatters.formatNumber(it)} ${unit.label}" },
-                        emptyMessage = "Log body weight entries to visualize your trend"
+                        emptyMessage = "Log body weight entries to visualize your trend",
+                        chartTitle = "Body Weight Trend (${unit.label})"
                     )
                 }
             }

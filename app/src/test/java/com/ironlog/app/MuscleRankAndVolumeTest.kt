@@ -15,7 +15,10 @@ import com.ironlog.app.data.model.MuscleRank
 import com.ironlog.app.data.model.WeightUnit
 import com.ironlog.app.data.preferences.UserPreferences
 import com.ironlog.app.domain.AnalyticsEngine
+import com.ironlog.app.domain.ChartPoint
+import com.ironlog.app.domain.ChartTimeRange
 import com.ironlog.app.domain.PrAchievementType
+import com.ironlog.app.util.ChartExporter
 import com.ironlog.app.ui.viewmodel.ActiveExerciseUi
 import com.ironlog.app.ui.viewmodel.ActiveSetUi
 import com.ironlog.app.ui.viewmodel.ActiveWorkoutUiState
@@ -188,7 +191,13 @@ class MuscleRankAndVolumeTest {
         assertEquals(2, history.size)
         // Sorted newest first
         assertEquals(78.0, history[0].bodyweightKg, 0.01)
+        assertEquals(78.0, history[0].effectiveBwLoadKg, 0.01)
+        assertEquals(5.0, history[0].maxAddedWeightKg, 0.01)
+        assertEquals(83.0, history[0].maxWeightKg, 0.01)
+        assertEquals(5.0, history[0].bestE1RmAddedWeightKg, 0.01)
+        assertEquals(5.0, history[0].bestSetVolumeAddedWeightKg, 0.01)
         assertEquals(82.5, history[1].bodyweightKg, 0.01)
+        assertEquals(0.0, history[1].maxAddedWeightKg, 0.01)
     }
 
     @Test
@@ -488,5 +497,54 @@ class MuscleRankAndVolumeTest {
         assertEquals("Seat 4, pin 2", prefs.pinnedNoteFor(7L, "fitinn"))
         assertEquals("General cue", prefs.pinnedNoteFor(7L, "Home Gym"))
         assertEquals("", prefs.exactPinnedNoteFor(7L, "Home Gym"))
+    }
+
+    @Test
+    fun filterChartIndicesByRange_filtersPresetsAndCustomDates() {
+        val zone = java.time.ZoneId.systemDefault()
+        fun ts(date: java.time.LocalDate): Long = date.atStartOfDay(zone).toInstant().toEpochMilli()
+
+        val ref = java.time.LocalDate.of(2026, 11, 28)
+        val points = listOf(
+            ChartPoint("1y+ ago", 50f, timestampMillis = ts(ref.minusMonths(15))),
+            ChartPoint("8m ago", 60f, timestampMillis = ts(ref.minusMonths(8))),
+            ChartPoint("4m ago", 70f, timestampMillis = ts(ref.minusMonths(4))),
+            ChartPoint("1m ago", 80f, timestampMillis = ts(ref.minusMonths(1)))
+        )
+
+        assertEquals(
+            listOf(0, 1, 2, 3),
+            AnalyticsEngine.filterChartIndicesByRange(points, ChartTimeRange.ALL, referenceDate = ref)
+        )
+        assertEquals(
+            listOf(3),
+            AnalyticsEngine.filterChartIndicesByRange(points, ChartTimeRange.THREE_MONTHS, referenceDate = ref)
+        )
+        assertEquals(
+            listOf(2, 3),
+            AnalyticsEngine.filterChartIndicesByRange(points, ChartTimeRange.SIX_MONTHS, referenceDate = ref)
+        )
+        assertEquals(
+            listOf(1, 2, 3),
+            AnalyticsEngine.filterChartIndicesByRange(points, ChartTimeRange.ONE_YEAR, referenceDate = ref)
+        )
+        assertEquals(
+            listOf(1, 2),
+            AnalyticsEngine.filterChartIndicesByRange(
+                points,
+                ChartTimeRange.CUSTOM,
+                customStartDate = ref.minusMonths(9),
+                customEndDate = ref.minusMonths(3),
+                referenceDate = ref
+            )
+        )
+    }
+
+    @Test
+    fun chartExporter_sanitizeFileNameRemovesUnsafeChars() {
+        assertEquals(
+            "Pull-Ups_Max_Load",
+            ChartExporter.sanitizeFileName("Pull-Ups • Max Load")
+        )
     }
 }

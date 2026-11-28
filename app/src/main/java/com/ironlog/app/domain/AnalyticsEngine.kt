@@ -27,8 +27,17 @@ data class OverviewStats(
 data class ChartPoint(
     val label: String,
     val value: Float,
-    val detail: String? = null
+    val detail: String? = null,
+    val timestampMillis: Long = 0L
 )
+
+enum class ChartTimeRange(val label: String) {
+    ALL("All"),
+    THREE_MONTHS("3M"),
+    SIX_MONTHS("6M"),
+    ONE_YEAR("1Y"),
+    CUSTOM("Custom")
+}
 
 data class MuscleDistributionItem(
     val muscleGroup: MuscleGroup,
@@ -84,6 +93,10 @@ data class ExerciseHistorySession(
     val bestSetVolumeKg: Double = 0.0,
     val bestSetVolumeReps: Int = 0,
     val bestSetVolumeLoadKg: Double = 0.0,
+    val effectiveBwLoadKg: Double = 0.0,
+    val maxAddedWeightKg: Double = 0.0,
+    val bestE1RmAddedWeightKg: Double = 0.0,
+    val bestSetVolumeAddedWeightKg: Double = 0.0,
     val bodyweightKg: Double = 0.0
 )
 
@@ -300,9 +313,42 @@ object AnalyticsEngine {
             .map { w ->
                 ChartPoint(
                     label = Formatters.formatShortDate(w.workout.startTimeMillis),
-                    value = w.workout.totalVolumeKg.toFloat()
+                    value = w.workout.totalVolumeKg.toFloat(),
+                    timestampMillis = w.workout.startTimeMillis
                 )
             }
+    }
+
+    fun filterChartIndicesByRange(
+        points: List<ChartPoint>,
+        range: ChartTimeRange,
+        customStartDate: LocalDate? = null,
+        customEndDate: LocalDate? = null,
+        referenceDate: LocalDate = LocalDate.now()
+    ): List<Int> {
+        if (points.isEmpty() || range == ChartTimeRange.ALL) return points.indices.toList()
+        if (range == ChartTimeRange.CUSTOM) {
+            return points.indices.filter { idx ->
+                val ts = points[idx].timestampMillis
+                if (ts <= 0L) true
+                else {
+                    val date = Formatters.millisToLocalDate(ts)
+                    val afterStart = customStartDate == null || !date.isBefore(customStartDate)
+                    val beforeEnd = customEndDate == null || !date.isAfter(customEndDate)
+                    afterStart && beforeEnd
+                }
+            }
+        }
+        val cutoff = when (range) {
+            ChartTimeRange.THREE_MONTHS -> referenceDate.minusMonths(3)
+            ChartTimeRange.SIX_MONTHS -> referenceDate.minusMonths(6)
+            ChartTimeRange.ONE_YEAR -> referenceDate.minusYears(1)
+            else -> return points.indices.toList()
+        }
+        return points.indices.filter { idx ->
+            val ts = points[idx].timestampMillis
+            ts <= 0L || !Formatters.millisToLocalDate(ts).isBefore(cutoff)
+        }
     }
 
     fun computeWeeklyWorkoutCountSeries(
@@ -477,13 +523,23 @@ object AnalyticsEngine {
             val working = sets.filter { it.setType != SetType.WARMUP }
             val evalSets = working.ifEmpty { sets }
 
-            val bestE1Rm = evalSets.maxOfOrNull { s ->
+            val effectiveBw = if (exEntity.usesBodyweight) workoutBw * exEntity.bodyweightFactor else 0.0
+            val bestE1RmSet = evalSets.maxByOrNull { s ->
+                Formatters.estimateOneRepMax(
+                    effectiveLoadKg(s.weightKg, exEntity, workoutBw),
+                    effectivePerSideReps(s, exEntity)
+                )
+            }
+            val bestE1Rm = bestE1RmSet?.let { s ->
                 Formatters.estimateOneRepMax(
                     effectiveLoadKg(s.weightKg, exEntity, workoutBw),
                     effectivePerSideReps(s, exEntity)
                 )
             } ?: 0.0
-            val maxWeight = evalSets.maxOfOrNull { s ->
+            val maxWeightSet = evalSets.maxByOrNull { s ->
+                effectiveLoadKg(s.weightKg, exEntity, workoutBw)
+            }
+            val maxWeight = maxWeightSet?.let { s ->
                 effectiveLoadKg(s.weightKg, exEntity, workoutBw)
             } ?: 0.0
             val vol = evalSets.sumOf { s ->
@@ -508,6 +564,10 @@ object AnalyticsEngine {
                 bestSetVolumeKg = bestSetVol,
                 bestSetVolumeReps = bestSetReps,
                 bestSetVolumeLoadKg = bestSetLoad,
+                effectiveBwLoadKg = effectiveBw,
+                maxAddedWeightKg = maxWeightSet?.weightKg ?: 0.0,
+                bestE1RmAddedWeightKg = bestE1RmSet?.weightKg ?: 0.0,
+                bestSetVolumeAddedWeightKg = bestVolSet?.weightKg ?: 0.0,
                 bodyweightKg = workoutBw
             )
         }.sortedByDescending { it.dateMillis }

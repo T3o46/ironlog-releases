@@ -67,13 +67,50 @@ object Formatters {
         return if (includeUnit) "$formatted ${unit.label}" else formatted
     }
 
+    fun formatBodyweightLoadParts(
+        bwLoadKg: Double,
+        addedKg: Double,
+        unit: WeightUnit
+    ): String {
+        val bwNum = formatNumber(kgToDisplay(bwLoadKg, unit))
+        return if (addedKg > 0.0) {
+            "BW $bwNum + ${formatWeight(addedKg, unit)}"
+        } else {
+            "BW $bwNum ${unit.label}"
+        }
+    }
+
+    fun formatBodyweightLoadBreakdown(
+        bwLoadKg: Double,
+        addedKg: Double,
+        totalLoadKg: Double,
+        unit: WeightUnit
+    ): String {
+        val parts = formatBodyweightLoadParts(bwLoadKg, addedKg, unit)
+        return if (addedKg > 0.0) {
+            "$parts = ${formatWeight(totalLoadKg, unit)}"
+        } else {
+            parts
+        }
+    }
+
     fun formatBestSetVolumeBreakdown(
         reps: Int,
         loadKg: Double,
         volumeKg: Double,
-        unit: WeightUnit
+        unit: WeightUnit,
+        bwLoadKg: Double = 0.0,
+        addedKg: Double = 0.0
     ): String {
         if (reps <= 0 || loadKg <= 0.0) return formatWeight(volumeKg, unit)
+        if (bwLoadKg > 0.0) {
+            val parts = formatBodyweightLoadParts(bwLoadKg, addedKg, unit)
+            return if (addedKg > 0.0) {
+                "$reps × ($parts) = ${formatWeight(volumeKg, unit)}"
+            } else {
+                "$reps × $parts = ${formatWeight(volumeKg, unit)}"
+            }
+        }
         return "$reps × ${formatWeight(loadKg, unit)} = ${formatWeight(volumeKg, unit)}"
     }
 

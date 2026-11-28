@@ -1,9 +1,13 @@
 package com.ironlog.app.ui.components
 
+import android.app.DatePickerDialog
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,15 +17,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,15 +50,25 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.ironlog.app.domain.AnalyticsEngine
 import com.ironlog.app.domain.ChartPoint
+import com.ironlog.app.domain.ChartTimeRange
 import com.ironlog.app.domain.MuscleDistributionItem
+import com.ironlog.app.util.ChartExporter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 @Composable
@@ -58,7 +82,11 @@ fun LineTrendChart(
     backgroundPoints: List<ChartPoint>? = null,
     backgroundLineColor: Color = Color(0xFF39C5CF),
     backgroundLabel: String = "BW",
-    backgroundValueFormatter: ((Float) -> String)? = null
+    backgroundValueFormatter: ((Float) -> String)? = null,
+    chartTitle: String = "",
+    chartSubtitle: String = "",
+    showTimeRangeFilter: Boolean = true,
+    showDownloadButton: Boolean = true
 ) {
     if (points.isEmpty() || points.all { it.value == 0f }) {
         Box(
@@ -76,100 +104,282 @@ fun LineTrendChart(
         return
     }
 
-    var selectedIndex by remember(points) { mutableStateOf<Int?>(null) }
-    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val hasTimestamps = remember(points) { points.any { it.timestampMillis > 0L } }
+    var selectedRange by remember { mutableStateOf(ChartTimeRange.ALL) }
+    var customStartDate by remember { mutableStateOf(LocalDate.now().minusMonths(1)) }
+    var customEndDate by remember { mutableStateOf(LocalDate.now()) }
+    var showCustomRangeDialog by remember { mutableStateOf(false) }
 
-    val maxVal = points.maxOf { it.value }.coerceAtLeast(1f)
-    val minVal = points.minOf { it.value }.coerceAtLeast(0f)
-    val yMin = if (maxVal == minVal) (minVal * 0.8f).coerceAtLeast(0f) else (minVal * 0.9f).coerceAtLeast(0f)
-    val yMax = if (maxVal == minVal) maxVal * 1.15f else maxVal * 1.08f
-    val ySpan = (yMax - yMin).coerceAtLeast(1f)
-
-    val bgPoints = remember(backgroundPoints, points) {
-        backgroundPoints?.takeIf { it.size == points.size && it.any { p -> p.value > 0f } }
+    val filteredIndices = remember(points, selectedRange, customStartDate, customEndDate, hasTimestamps) {
+        if (!showTimeRangeFilter || !hasTimestamps) {
+            points.indices.toList()
+        } else {
+            AnalyticsEngine.filterChartIndicesByRange(
+                points = points,
+                range = selectedRange,
+                customStartDate = customStartDate,
+                customEndDate = customEndDate
+            )
+        }
     }
-    val bgFormatter = backgroundValueFormatter ?: valueFormatter
-    val bgMinRaw = bgPoints?.minOf { it.value } ?: 0f
-    val bgMaxRaw = bgPoints?.maxOf { it.value } ?: 0f
-    val bgSpanRaw = bgMaxRaw - bgMinRaw
-    val bgPad = maxOf(bgSpanRaw * 0.35f, bgMaxRaw * 0.04f, 1f)
-    val bgYMin = (bgMinRaw - bgPad).coerceAtLeast(0f)
-    val bgYMax = bgMaxRaw + bgPad
-    val bgYSpan = (bgYMax - bgYMin).coerceAtLeast(1f)
-
-    val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-    val surfaceColor = MaterialTheme.colorScheme.surface
-
-    fun nearestIndexForX(xPx: Float): Int {
-        if (points.size <= 1 || canvasSize.width <= 0) return 0
-        val padPx = canvasSize.width * 0.04f
-        val chartW = (canvasSize.width - padPx * 2f).coerceAtLeast(1f)
-        val fraction = ((xPx - padPx) / chartW).coerceIn(0f, 1f)
-        return (fraction * (points.size - 1)).roundToInt().coerceIn(0, points.lastIndex)
+    val filteredPoints = remember(points, filteredIndices) {
+        filteredIndices.map { points[it] }
     }
+    val filteredBgSource = remember(backgroundPoints, filteredIndices) {
+        backgroundPoints?.takeIf { it.size == points.size }?.let { bg ->
+            filteredIndices.map { bg[it] }
+        }
+    }
+
+    val dateChipFmt = remember { DateTimeFormatter.ofPattern("MMM d") }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Header strip: shows selected point callout when tapped, or Peak/Latest by default
-        val activePoint = selectedIndex?.let { points.getOrNull(it) }
-        val activeBgPoint = selectedIndex?.let { bgPoints?.getOrNull(it) }
-        val peakPoint = points.maxBy { it.value }
-        val latestPoint = points.last()
-        val peakText = "Peak: ${peakPoint.detail ?: valueFormatter(maxVal)}"
-        val latestText = "Latest: ${latestPoint.detail ?: valueFormatter(latestPoint.value)}"
-        val hasDetailedLabels = points.any { it.detail != null }
+        if ((showTimeRangeFilter && hasTimestamps) || showDownloadButton) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (showTimeRangeFilter && hasTimestamps) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ChartTimeRange.entries.forEach { range ->
+                            val isSelected = selectedRange == range
+                            val chipLabel = if (range == ChartTimeRange.CUSTOM && isSelected) {
+                                "${customStartDate.format(dateChipFmt)}–${customEndDate.format(dateChipFmt)}"
+                            } else {
+                                range.label
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        if (isSelected) lineColor.copy(alpha = 0.22f)
+                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                                    )
+                                    .clickable {
+                                        if (range == ChartTimeRange.CUSTOM) {
+                                            showCustomRangeDialog = true
+                                        } else {
+                                            selectedRange = range
+                                        }
+                                    }
+                                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = chipLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) lineColor else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
 
-        if (activePoint != null) {
-            val activeBadge: @Composable () -> Unit = {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(lineColor.copy(alpha = 0.16f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = activePoint.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "•",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = lineColor
-                    )
-                    Text(
-                        text = activePoint.detail ?: valueFormatter(activePoint.value),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = lineColor,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    if (activeBgPoint != null) {
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = backgroundLineColor
-                        )
-                        Text(
-                            text = "$backgroundLabel ${bgFormatter(activeBgPoint.value)}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = backgroundLineColor,
-                            fontWeight = FontWeight.Bold
+                if (showDownloadButton && filteredPoints.isNotEmpty() && filteredPoints.any { it.value > 0f }) {
+                    val lineArgb = lineColor.toArgb()
+                    val bgArgb = backgroundLineColor.toArgb()
+                    IconButton(
+                        onClick = {
+                            scope.launch {
+                                val rangeSuffix = if (showTimeRangeFilter && hasTimestamps) {
+                                    if (selectedRange == ChartTimeRange.CUSTOM) {
+                                        "${customStartDate.format(dateChipFmt)} – ${customEndDate.format(dateChipFmt)}"
+                                    } else {
+                                        selectedRange.label
+                                    }
+                                } else ""
+                                val combinedSub = listOf(chartSubtitle, rangeSuffix)
+                                    .filter { it.isNotBlank() }
+                                    .joinToString(" • ")
+                                val bmp = withContext(Dispatchers.Default) {
+                                    ChartExporter.renderLineChartBitmap(
+                                        title = chartTitle.ifBlank { "IronLog Graph" },
+                                        subtitle = combinedSub,
+                                        points = filteredPoints,
+                                        lineColorArgb = lineArgb,
+                                        valueFormatter = valueFormatter,
+                                        backgroundPoints = filteredBgSource,
+                                        backgroundLineColorArgb = bgArgb,
+                                        backgroundLabel = backgroundLabel,
+                                        backgroundValueFormatter = backgroundValueFormatter
+                                    )
+                                }
+                                val res = ChartExporter.saveBitmapToGallery(
+                                    context = context,
+                                    bitmap = bmp,
+                                    fileBaseName = chartTitle.ifBlank { "graph" }
+                                )
+                                res.onSuccess { msg ->
+                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                }.onFailure { err ->
+                                    Toast.makeText(context, "Export failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
+                        modifier = Modifier.size(30.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Download,
+                            contentDescription = "Download graph PNG",
+                            tint = lineColor,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
-            if (hasDetailedLabels) {
+        }
+
+        if (filteredPoints.isEmpty() || filteredPoints.all { it.value == 0f }) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(height),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No data in selected date range",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            var selectedIndex by remember(filteredPoints) { mutableStateOf<Int?>(null) }
+            var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+
+            val maxVal = filteredPoints.maxOf { it.value }.coerceAtLeast(1f)
+            val minVal = filteredPoints.minOf { it.value }.coerceAtLeast(0f)
+            val yMin = if (maxVal == minVal) (minVal * 0.8f).coerceAtLeast(0f) else (minVal * 0.9f).coerceAtLeast(0f)
+            val yMax = if (maxVal == minVal) maxVal * 1.15f else maxVal * 1.08f
+            val ySpan = (yMax - yMin).coerceAtLeast(1f)
+
+            val bgPoints = remember(filteredBgSource, filteredPoints) {
+                filteredBgSource?.takeIf { it.size == filteredPoints.size && it.any { p -> p.value > 0f } }
+            }
+            val bgFormatter = backgroundValueFormatter ?: valueFormatter
+            val bgMinRaw = bgPoints?.minOf { it.value } ?: 0f
+            val bgMaxRaw = bgPoints?.maxOf { it.value } ?: 0f
+            val bgSpanRaw = bgMaxRaw - bgMinRaw
+            val bgPad = maxOf(bgSpanRaw * 0.35f, bgMaxRaw * 0.04f, 1f)
+            val bgYMin = (bgMinRaw - bgPad).coerceAtLeast(0f)
+            val bgYMax = bgMaxRaw + bgPad
+            val bgYSpan = (bgYMax - bgYMin).coerceAtLeast(1f)
+
+            val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            val surfaceColor = MaterialTheme.colorScheme.surface
+
+            fun nearestIndexForX(xPx: Float): Int {
+                if (filteredPoints.size <= 1 || canvasSize.width <= 0) return 0
+                val padPx = canvasSize.width * 0.04f
+                val chartW = (canvasSize.width - padPx * 2f).coerceAtLeast(1f)
+                val fraction = ((xPx - padPx) / chartW).coerceIn(0f, 1f)
+                return (fraction * (filteredPoints.size - 1)).roundToInt().coerceIn(0, filteredPoints.lastIndex)
+            }
+
+            // Header strip: shows selected point callout when tapped, or Peak/Latest by default
+            val activePoint = selectedIndex?.let { filteredPoints.getOrNull(it) }
+            val activeBgPoint = selectedIndex?.let { bgPoints?.getOrNull(it) }
+            val peakPoint = filteredPoints.maxBy { it.value }
+            val latestPoint = filteredPoints.last()
+            val peakText = "Peak: ${peakPoint.detail ?: valueFormatter(maxVal)}"
+            val latestText = "Latest: ${latestPoint.detail ?: valueFormatter(latestPoint.value)}"
+            val hasDetailedLabels = filteredPoints.any { it.detail != null }
+
+            if (activePoint != null) {
+                val activeBadge: @Composable () -> Unit = {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(lineColor.copy(alpha = 0.16f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = activePoint.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = lineColor
+                        )
+                        Text(
+                            text = activePoint.detail ?: valueFormatter(activePoint.value),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = lineColor,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        if (activeBgPoint != null && activePoint.detail?.contains(backgroundLabel, ignoreCase = true) != true) {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = backgroundLineColor
+                            )
+                            Text(
+                                text = "$backgroundLabel ${bgFormatter(activeBgPoint.value)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = backgroundLineColor,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+                if (hasDetailedLabels) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        activeBadge()
+                        Text(
+                            text = peakText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        activeBadge()
+                        Text(
+                            text = peakText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            } else if (hasDetailedLabels) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    activeBadge()
                     Text(
                         text = peakText,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = latestText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = lineColor,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             } else {
@@ -178,316 +388,354 @@ fun LineTrendChart(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    activeBadge()
                     Text(
                         text = peakText,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
-        } else if (hasDetailedLabels) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = peakText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = latestText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = lineColor,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = peakText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = latestText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = lineColor,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-
-        if (bgPoints != null) {
-            Spacer(Modifier.height(4.dp))
-            val rangeLabel = if (kotlin.math.abs(bgMaxRaw - bgMinRaw) < 0.05f) {
-                bgFormatter(bgMaxRaw)
-            } else {
-                "${bgFormatter(bgMinRaw)}–${bgFormatter(bgMaxRaw)}"
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Canvas(modifier = Modifier.width(18.dp).height(4.dp)) {
-                    drawLine(
-                        color = backgroundLineColor.copy(alpha = 0.85f),
-                        start = Offset(0f, size.height / 2f),
-                        end = Offset(size.width, size.height / 2f),
-                        strokeWidth = 2.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f), 0f),
-                        cap = StrokeCap.Round
+                    Text(
+                        text = latestText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = lineColor,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
-                Text(
-                    text = "$backgroundLabel behind ($rangeLabel)",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = backgroundLineColor
-                )
             }
-        }
 
-        Spacer(Modifier.height(8.dp))
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(height)
-                .onSizeChanged { canvasSize = it }
-                .pointerInput(points) {
-                    detectTapGestures { offset ->
-                        val idx = nearestIndexForX(offset.x)
-                        selectedIndex = if (selectedIndex == idx) null else idx
+            if (bgPoints != null) {
+                Spacer(Modifier.height(4.dp))
+                val rangeLabel = if (kotlin.math.abs(bgMaxRaw - bgMinRaw) < 0.05f) {
+                    bgFormatter(bgMaxRaw)
+                } else {
+                    "${bgFormatter(bgMinRaw)}–${bgFormatter(bgMaxRaw)}"
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Canvas(modifier = Modifier.width(18.dp).height(4.dp)) {
+                        drawLine(
+                            color = backgroundLineColor.copy(alpha = 0.85f),
+                            start = Offset(0f, size.height / 2f),
+                            end = Offset(size.width, size.height / 2f),
+                            strokeWidth = 2.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f), 0f),
+                            cap = StrokeCap.Round
+                        )
                     }
+                    Text(
+                        text = "$backgroundLabel behind ($rangeLabel)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = backgroundLineColor
+                    )
                 }
-                .pointerInput(points) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { offset ->
-                            selectedIndex = nearestIndexForX(offset.x)
-                        },
-                        onHorizontalDrag = { change, _ ->
-                            selectedIndex = nearestIndexForX(change.position.x)
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(height)
+                    .onSizeChanged { canvasSize = it }
+                    .pointerInput(filteredPoints) {
+                        detectTapGestures { offset ->
+                            val idx = nearestIndexForX(offset.x)
+                            selectedIndex = if (selectedIndex == idx) null else idx
                         }
-                    )
-                }
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val padTop = 14.dp.toPx()
-                val padBottom = 10.dp.toPx()
-                val padHorizontal = size.width * 0.04f
-                val chartW = (size.width - padHorizontal * 2).coerceAtLeast(1f)
-                val chartH = (size.height - padTop - padBottom).coerceAtLeast(1f)
+                    }
+                    .pointerInput(filteredPoints) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset ->
+                                selectedIndex = nearestIndexForX(offset.x)
+                            },
+                            onHorizontalDrag = { change, _ ->
+                                selectedIndex = nearestIndexForX(change.position.x)
+                            }
+                        )
+                    }
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val padTop = 14.dp.toPx()
+                    val padBottom = 10.dp.toPx()
+                    val padHorizontal = size.width * 0.04f
+                    val chartW = (size.width - padHorizontal * 2).coerceAtLeast(1f)
+                    val chartH = (size.height - padTop - padBottom).coerceAtLeast(1f)
 
-                // Horizontal grid lines
-                for (i in 0..3) {
-                    val y = padTop + chartH * (i / 3f)
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(padHorizontal, y),
-                        end = Offset(size.width - padHorizontal, y),
-                        strokeWidth = 1.dp.toPx()
-                    )
-                }
+                    // Horizontal grid lines
+                    for (i in 0..3) {
+                        val y = padTop + chartH * (i / 3f)
+                        drawLine(
+                            color = gridColor,
+                            start = Offset(padHorizontal, y),
+                            end = Offset(size.width - padHorizontal, y),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                    }
 
-                // Background bodyweight curve (drawn behind the primary lift curve)
-                val selIdx = selectedIndex
-                if (bgPoints != null) {
-                    val bgBandTop = padTop + chartH * 0.15f
-                    val bgBandH = (chartH * 0.85f).coerceAtLeast(1f)
-                    val bgCoords = bgPoints.mapIndexed { index, pt ->
-                        val x = if (bgPoints.size == 1) {
+                    // Background bodyweight curve (drawn behind the primary lift curve)
+                    val selIdx = selectedIndex
+                    if (bgPoints != null) {
+                        val bgBandTop = padTop + chartH * 0.15f
+                        val bgBandH = (chartH * 0.85f).coerceAtLeast(1f)
+                        val bgCoords = bgPoints.mapIndexed { index, pt ->
+                            val x = if (bgPoints.size == 1) {
+                                padHorizontal + chartW / 2f
+                            } else {
+                                padHorizontal + chartW * (index.toFloat() / (bgPoints.size - 1).toFloat())
+                            }
+                            val norm = ((pt.value - bgYMin) / bgYSpan).coerceIn(0f, 1f)
+                            val y = bgBandTop + bgBandH * (1f - norm)
+                            Offset(x, y)
+                        }
+
+                        if (bgCoords.size >= 2) {
+                            val bgLinePath = Path().apply {
+                                moveTo(bgCoords.first().x, bgCoords.first().y)
+                                for (i in 1 until bgCoords.size) {
+                                    val prev = bgCoords[i - 1]
+                                    val curr = bgCoords[i]
+                                    val midX = (prev.x + curr.x) / 2f
+                                    cubicTo(midX, prev.y, midX, curr.y, curr.x, curr.y)
+                                }
+                            }
+                            val bgFillPath = Path().apply {
+                                addPath(bgLinePath)
+                                lineTo(bgCoords.last().x, padTop + chartH)
+                                lineTo(bgCoords.first().x, padTop + chartH)
+                                close()
+                            }
+                            drawPath(
+                                path = bgFillPath,
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(backgroundLineColor.copy(alpha = 0.14f), Color.Transparent),
+                                    startY = bgBandTop,
+                                    endY = padTop + chartH
+                                )
+                            )
+                            drawPath(
+                                path = bgLinePath,
+                                color = backgroundLineColor.copy(alpha = 0.72f),
+                                style = Stroke(
+                                    width = 1.8.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                    join = StrokeJoin.Round,
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+                                )
+                            )
+                        }
+
+                        bgCoords.forEachIndexed { idx, pt ->
+                            if (idx == selIdx) {
+                                drawCircle(
+                                    color = backgroundLineColor,
+                                    radius = 5.dp.toPx(),
+                                    center = pt
+                                )
+                                drawCircle(
+                                    color = surfaceColor,
+                                    radius = 2.2.dp.toPx(),
+                                    center = pt
+                                )
+                            } else {
+                                drawCircle(
+                                    color = backgroundLineColor.copy(alpha = 0.75f),
+                                    radius = 2.8.dp.toPx(),
+                                    center = pt
+                                )
+                            }
+                        }
+                    }
+
+                    val coords = filteredPoints.mapIndexed { index, pt ->
+                        val x = if (filteredPoints.size == 1) {
                             padHorizontal + chartW / 2f
                         } else {
-                            padHorizontal + chartW * (index.toFloat() / (bgPoints.size - 1).toFloat())
+                            padHorizontal + chartW * (index.toFloat() / (filteredPoints.size - 1).toFloat())
                         }
-                        val norm = ((pt.value - bgYMin) / bgYSpan).coerceIn(0f, 1f)
-                        val y = bgBandTop + bgBandH * (1f - norm)
+                        val normalized = ((pt.value - yMin) / ySpan).coerceIn(0f, 1f)
+                        val y = padTop + chartH * (1f - normalized)
                         Offset(x, y)
                     }
 
-                    if (bgCoords.size >= 2) {
-                        val bgLinePath = Path().apply {
-                            moveTo(bgCoords.first().x, bgCoords.first().y)
-                            for (i in 1 until bgCoords.size) {
-                                val prev = bgCoords[i - 1]
-                                val curr = bgCoords[i]
+                    if (coords.size >= 2) {
+                        val linePath = Path().apply {
+                            moveTo(coords.first().x, coords.first().y)
+                            for (i in 1 until coords.size) {
+                                val prev = coords[i - 1]
+                                val curr = coords[i]
                                 val midX = (prev.x + curr.x) / 2f
                                 cubicTo(midX, prev.y, midX, curr.y, curr.x, curr.y)
                             }
                         }
-                        val bgFillPath = Path().apply {
-                            addPath(bgLinePath)
-                            lineTo(bgCoords.last().x, padTop + chartH)
-                            lineTo(bgCoords.first().x, padTop + chartH)
+
+                        val fillPath = Path().apply {
+                            addPath(linePath)
+                            lineTo(coords.last().x, padTop + chartH)
+                            lineTo(coords.first().x, padTop + chartH)
                             close()
                         }
+
                         drawPath(
-                            path = bgFillPath,
+                            path = fillPath,
                             brush = Brush.verticalGradient(
-                                colors = listOf(backgroundLineColor.copy(alpha = 0.14f), Color.Transparent),
-                                startY = bgBandTop,
+                                colors = listOf(lineColor.copy(alpha = 0.30f), Color.Transparent),
+                                startY = padTop,
                                 endY = padTop + chartH
                             )
                         )
+
                         drawPath(
-                            path = bgLinePath,
-                            color = backgroundLineColor.copy(alpha = 0.72f),
+                            path = linePath,
+                            color = lineColor,
                             style = Stroke(
-                                width = 1.8.dp.toPx(),
+                                width = 2.5.dp.toPx(),
                                 cap = StrokeCap.Round,
-                                join = StrokeJoin.Round,
-                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+                                join = StrokeJoin.Round
                             )
                         )
                     }
 
-                    bgCoords.forEachIndexed { idx, pt ->
-                        if (idx == selIdx) {
+                    // Vertical dashed guide line for the selected point
+                    if (selIdx != null && selIdx in coords.indices) {
+                        val selPt = coords[selIdx]
+                        drawLine(
+                            color = lineColor.copy(alpha = 0.6f),
+                            start = Offset(selPt.x, padTop),
+                            end = Offset(selPt.x, padTop + chartH),
+                            strokeWidth = 1.5.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
+                        )
+                    }
+
+                    coords.forEachIndexed { idx, pt ->
+                        val isSelected = idx == selIdx
+                        if (isSelected) {
                             drawCircle(
-                                color = backgroundLineColor,
-                                radius = 5.dp.toPx(),
+                                color = lineColor.copy(alpha = 0.28f),
+                                radius = 12.dp.toPx(),
+                                center = pt
+                            )
+                            drawCircle(
+                                color = lineColor,
+                                radius = 6.5.dp.toPx(),
                                 center = pt
                             )
                             drawCircle(
                                 color = surfaceColor,
-                                radius = 2.2.dp.toPx(),
+                                radius = 3.dp.toPx(),
                                 center = pt
                             )
                         } else {
                             drawCircle(
-                                color = backgroundLineColor.copy(alpha = 0.75f),
-                                radius = 2.8.dp.toPx(),
+                                color = lineColor,
+                                radius = 4.5.dp.toPx(),
+                                center = pt
+                            )
+                            drawCircle(
+                                color = surfaceColor,
+                                radius = 2.dp.toPx(),
                                 center = pt
                             )
                         }
                     }
                 }
+            }
 
-                val coords = points.mapIndexed { index, pt ->
-                    val x = if (points.size == 1) {
-                        padHorizontal + chartW / 2f
-                    } else {
-                        padHorizontal + chartW * (index.toFloat() / (points.size - 1).toFloat())
-                    }
-                    val normalized = ((pt.value - yMin) / ySpan).coerceIn(0f, 1f)
-                    val y = padTop + chartH * (1f - normalized)
-                    Offset(x, y)
-                }
+            Spacer(Modifier.height(4.dp))
 
-                if (coords.size >= 2) {
-                    val linePath = Path().apply {
-                        moveTo(coords.first().x, coords.first().y)
-                        for (i in 1 until coords.size) {
-                            val prev = coords[i - 1]
-                            val curr = coords[i]
-                            val midX = (prev.x + curr.x) / 2f
-                            cubicTo(midX, prev.y, midX, curr.y, curr.x, curr.y)
-                        }
-                    }
-
-                    val fillPath = Path().apply {
-                        addPath(linePath)
-                        lineTo(coords.last().x, padTop + chartH)
-                        lineTo(coords.first().x, padTop + chartH)
-                        close()
-                    }
-
-                    drawPath(
-                        path = fillPath,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(lineColor.copy(alpha = 0.30f), Color.Transparent),
-                            startY = padTop,
-                            endY = padTop + chartH
-                        )
+            val labelIndices = when {
+                filteredPoints.size <= 5 -> filteredPoints.indices.toList()
+                else -> listOf(
+                    0,
+                    filteredPoints.size / 4,
+                    filteredPoints.size / 2,
+                    (filteredPoints.size * 3) / 4,
+                    filteredPoints.lastIndex
+                ).distinct()
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                labelIndices.forEach { idx ->
+                    Text(
+                        text = filteredPoints[idx].label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (idx == selectedIndex) lineColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (idx == selectedIndex) FontWeight.Bold else FontWeight.Normal
                     )
-
-                    drawPath(
-                        path = linePath,
-                        color = lineColor,
-                        style = Stroke(
-                            width = 2.5.dp.toPx(),
-                            cap = StrokeCap.Round,
-                            join = StrokeJoin.Round
-                        )
-                    )
-                }
-
-                // Vertical dashed guide line for the selected point
-                if (selIdx != null && selIdx in coords.indices) {
-                    val selPt = coords[selIdx]
-                    drawLine(
-                        color = lineColor.copy(alpha = 0.6f),
-                        start = Offset(selPt.x, padTop),
-                        end = Offset(selPt.x, padTop + chartH),
-                        strokeWidth = 1.5.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
-                    )
-                }
-
-                coords.forEachIndexed { idx, pt ->
-                    val isSelected = idx == selIdx
-                    if (isSelected) {
-                        drawCircle(
-                            color = lineColor.copy(alpha = 0.28f),
-                            radius = 12.dp.toPx(),
-                            center = pt
-                        )
-                        drawCircle(
-                            color = lineColor,
-                            radius = 6.5.dp.toPx(),
-                            center = pt
-                        )
-                        drawCircle(
-                            color = surfaceColor,
-                            radius = 3.dp.toPx(),
-                            center = pt
-                        )
-                    } else {
-                        drawCircle(
-                            color = lineColor,
-                            radius = 4.5.dp.toPx(),
-                            center = pt
-                        )
-                        drawCircle(
-                            color = surfaceColor,
-                            radius = 2.dp.toPx(),
-                            center = pt
-                        )
-                    }
                 }
             }
         }
+    }
 
-        Spacer(Modifier.height(4.dp))
+    if (showCustomRangeDialog) {
+        var tempStart by remember(customStartDate) { mutableStateOf(customStartDate) }
+        var tempEnd by remember(customEndDate) { mutableStateOf(customEndDate) }
+        val fullDateFmt = remember { DateTimeFormatter.ofPattern("MMM d, yyyy") }
 
-        val labelIndices = when {
-            points.size <= 5 -> points.indices.toList()
-            else -> listOf(
-                0,
-                points.size / 4,
-                points.size / 2,
-                (points.size * 3) / 4,
-                points.lastIndex
-            ).distinct()
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            labelIndices.forEach { idx ->
-                Text(
-                    text = points[idx].label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (idx == selectedIndex) lineColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (idx == selectedIndex) FontWeight.Bold else FontWeight.Normal
-                )
+        AlertDialog(
+            onDismissRequest = { showCustomRangeDialog = false },
+            title = { Text("Custom Date Range", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            DatePickerDialog(
+                                context,
+                                { _, y, m, d ->
+                                    val picked = LocalDate.of(y, m + 1, d)
+                                    tempStart = picked
+                                    if (tempEnd.isBefore(picked)) tempEnd = picked
+                                },
+                                tempStart.year,
+                                tempStart.monthValue - 1,
+                                tempStart.dayOfMonth
+                            ).show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("From: ${tempStart.format(fullDateFmt)}")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            DatePickerDialog(
+                                context,
+                                { _, y, m, d ->
+                                    val picked = LocalDate.of(y, m + 1, d)
+                                    tempEnd = picked
+                                    if (tempStart.isAfter(picked)) tempStart = picked
+                                },
+                                tempEnd.year,
+                                tempEnd.monthValue - 1,
+                                tempEnd.dayOfMonth
+                            ).show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("To: ${tempEnd.format(fullDateFmt)}")
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    customStartDate = tempStart
+                    customEndDate = tempEnd
+                    selectedRange = ChartTimeRange.CUSTOM
+                    showCustomRangeDialog = false
+                }) {
+                    Text("Apply", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCustomRangeDialog = false }) {
+                    Text("Cancel")
+                }
             }
-        }
+        )
     }
 }
 
