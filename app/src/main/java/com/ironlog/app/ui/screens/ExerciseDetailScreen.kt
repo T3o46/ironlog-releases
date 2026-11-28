@@ -77,6 +77,7 @@ import com.ironlog.app.ui.theme.EmeraldGreen
 import com.ironlog.app.ui.theme.GoldPr
 import com.ironlog.app.ui.theme.WarmupAmber
 import com.ironlog.app.ui.theme.accentColor
+import com.ironlog.app.util.ChartAiExportSource
 import com.ironlog.app.util.Formatters
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -252,6 +253,19 @@ fun ExerciseDetailScreen(
     }
 
     val gymScopeSuffix = selectedGym?.let { " • $it" } ?: " • All Gyms"
+    val pinnedNoteSummary = remember(prefsSnapshot, exercise.id, exerciseGyms, selectedGym) {
+        val allPinned = prefsSnapshot.allPinnedNotesForExercise(exercise.id, exerciseGyms)
+        val filtered = if (selectedGym != null) {
+            allPinned.filter { (gymLabel, _) ->
+                gymLabel.equals(selectedGym, ignoreCase = true) ||
+                    gymLabel.equals("All Gyms", ignoreCase = true) ||
+                    gymLabel.equals("General", ignoreCase = true)
+            }
+        } else {
+            allPinned
+        }
+        filtered.joinToString(" | ") { (gymLabel, noteText) -> "$gymLabel: $noteText" }
+    }
 
     Scaffold(
         topBar = {
@@ -574,7 +588,15 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Est. 1RM",
-                                                chartSubtitle = selectedGym ?: "All Gyms"
+                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                    exercise = exercise,
+                                                    metricName = "Est. 1RM",
+                                                    unit = unit,
+                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    chronologicalSessions = chronological,
+                                                    pinnedNote = pinnedNoteSummary
+                                                )
                                             )
                                             1 -> LineTrendChart(
                                                 points = maxWeightPoints,
@@ -586,7 +608,15 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Max Load",
-                                                chartSubtitle = selectedGym ?: "All Gyms"
+                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                    exercise = exercise,
+                                                    metricName = "Max Load",
+                                                    unit = unit,
+                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    chronologicalSessions = chronological,
+                                                    pinnedNote = pinnedNoteSummary
+                                                )
                                             )
                                             2 -> LineTrendChart(
                                                 points = bestSetVolumePoints,
@@ -598,7 +628,15 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Best Set Volume",
-                                                chartSubtitle = selectedGym ?: "All Gyms"
+                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                    exercise = exercise,
+                                                    metricName = "Best Set Volume",
+                                                    unit = unit,
+                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    chronologicalSessions = chronological,
+                                                    pinnedNote = pinnedNoteSummary
+                                                )
                                             )
                                             else -> LineTrendChart(
                                                 points = volumePoints,
@@ -610,7 +648,15 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Session Volume",
-                                                chartSubtitle = selectedGym ?: "All Gyms"
+                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                    exercise = exercise,
+                                                    metricName = "Session Volume",
+                                                    unit = unit,
+                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    chronologicalSessions = chronological,
+                                                    pinnedNote = pinnedNoteSummary
+                                                )
                                             )
                                         }
                                     }
@@ -745,7 +791,17 @@ fun ExerciseDetailScreen(
                                 backgroundPoints = bodyweightPoints,
                                 backgroundLineColor = bwOverlayColor,
                                 backgroundLabel = "BW",
-                                backgroundValueFormatter = bwValueFormatter
+                                backgroundValueFormatter = bwValueFormatter,
+                                chartTitle = "${exercise.name} • Est. 1RM",
+                                chartSubtitle = selectedGym ?: "All Gyms",
+                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                    exercise = exercise,
+                                    metricName = "Est. 1RM",
+                                    unit = unit,
+                                    gymScope = selectedGym ?: "All Gyms",
+                                    chronologicalSessions = chronological,
+                                    pinnedNote = pinnedNoteSummary
+                                )
                             )
                         }
                         item {
@@ -757,7 +813,17 @@ fun ExerciseDetailScreen(
                                 backgroundPoints = bodyweightPoints,
                                 backgroundLineColor = bwOverlayColor,
                                 backgroundLabel = "BW",
-                                backgroundValueFormatter = bwValueFormatter
+                                backgroundValueFormatter = bwValueFormatter,
+                                chartTitle = "${exercise.name} • Max Load",
+                                chartSubtitle = selectedGym ?: "All Gyms",
+                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                    exercise = exercise,
+                                    metricName = "Max Load",
+                                    unit = unit,
+                                    gymScope = selectedGym ?: "All Gyms",
+                                    chronologicalSessions = chronological,
+                                    pinnedNote = pinnedNoteSummary
+                                )
                             )
                         }
                         item {
@@ -769,7 +835,17 @@ fun ExerciseDetailScreen(
                                 backgroundPoints = bodyweightPoints,
                                 backgroundLineColor = bwOverlayColor,
                                 backgroundLabel = "BW",
-                                backgroundValueFormatter = bwValueFormatter
+                                backgroundValueFormatter = bwValueFormatter,
+                                chartTitle = "${exercise.name} • Best Set Volume",
+                                chartSubtitle = selectedGym ?: "All Gyms",
+                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                    exercise = exercise,
+                                    metricName = "Best Set Volume",
+                                    unit = unit,
+                                    gymScope = selectedGym ?: "All Gyms",
+                                    chronologicalSessions = chronological,
+                                    pinnedNote = pinnedNoteSummary
+                                )
                             )
                         }
                         item {
@@ -781,7 +857,17 @@ fun ExerciseDetailScreen(
                                 backgroundPoints = bodyweightPoints,
                                 backgroundLineColor = bwOverlayColor,
                                 backgroundLabel = "BW",
-                                backgroundValueFormatter = bwValueFormatter
+                                backgroundValueFormatter = bwValueFormatter,
+                                chartTitle = "${exercise.name} • Session Volume",
+                                chartSubtitle = selectedGym ?: "All Gyms",
+                                aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                    exercise = exercise,
+                                    metricName = "Session Volume",
+                                    unit = unit,
+                                    gymScope = selectedGym ?: "All Gyms",
+                                    chronologicalSessions = chronological,
+                                    pinnedNote = pinnedNoteSummary
+                                )
                             )
                         }
                     }
@@ -875,7 +961,10 @@ private fun ChartSectionCard(
     backgroundPoints: List<ChartPoint>? = null,
     backgroundLineColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF39C5CF),
     backgroundLabel: String = "BW",
-    backgroundValueFormatter: ((Float) -> String)? = null
+    backgroundValueFormatter: ((Float) -> String)? = null,
+    chartTitle: String = title,
+    chartSubtitle: String = "",
+    aiExportSource: ChartAiExportSource? = null
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -896,7 +985,9 @@ private fun ChartSectionCard(
                 backgroundLineColor = backgroundLineColor,
                 backgroundLabel = backgroundLabel,
                 backgroundValueFormatter = backgroundValueFormatter,
-                chartTitle = title
+                chartTitle = chartTitle,
+                chartSubtitle = chartSubtitle,
+                aiExportSource = aiExportSource
             )
         }
     }

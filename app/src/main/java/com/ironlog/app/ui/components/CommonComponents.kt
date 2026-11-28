@@ -73,6 +73,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.ironlog.app.data.local.entity.ExerciseEntity
 import com.ironlog.app.data.local.entity.WorkoutWithDetails
 import com.ironlog.app.data.model.Equipment
+import com.ironlog.app.util.ChartAiExportSource
 import com.ironlog.app.data.model.MuscleGroup
 import com.ironlog.app.data.model.SetType
 import com.ironlog.app.data.model.WeightUnit
@@ -990,7 +991,14 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Est. 1RM",
-                                            chartSubtitle = selectedGym ?: "All Gyms"
+                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                exercise = exercise,
+                                                metricName = "Est. 1RM",
+                                                unit = unit,
+                                                gymScope = selectedGym ?: "All Gyms",
+                                                chronologicalSessions = chronological
+                                            )
                                         )
                                         1 -> LineTrendChart(
                                             points = maxWeightPoints,
@@ -1002,7 +1010,14 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Max Load",
-                                            chartSubtitle = selectedGym ?: "All Gyms"
+                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                exercise = exercise,
+                                                metricName = "Max Load",
+                                                unit = unit,
+                                                gymScope = selectedGym ?: "All Gyms",
+                                                chronologicalSessions = chronological
+                                            )
                                         )
                                         2 -> LineTrendChart(
                                             points = bestSetVolumePoints,
@@ -1014,7 +1029,14 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Best Set Volume",
-                                            chartSubtitle = selectedGym ?: "All Gyms"
+                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                exercise = exercise,
+                                                metricName = "Best Set Volume",
+                                                unit = unit,
+                                                gymScope = selectedGym ?: "All Gyms",
+                                                chronologicalSessions = chronological
+                                            )
                                         )
                                         else -> LineTrendChart(
                                             points = volumePoints,
@@ -1026,7 +1048,14 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Session Volume",
-                                            chartSubtitle = selectedGym ?: "All Gyms"
+                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            aiExportSource = ChartAiExportSource.ExerciseSessions(
+                                                exercise = exercise,
+                                                metricName = "Session Volume",
+                                                unit = unit,
+                                                gymScope = selectedGym ?: "All Gyms",
+                                                chronologicalSessions = chronological
+                                            )
                                         )
                                     }
                                 }

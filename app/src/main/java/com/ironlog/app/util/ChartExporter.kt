@@ -1,26 +1,44 @@
 package com.ironlog.app.util
 
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.DashPathEffect
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RectF
-import android.graphics.Shader
-import android.graphics.Typeface
+import android.content.Intent
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import com.ironlog.app.data.local.entity.BodyMeasurementEntity
+import com.ironlog.app.data.local.entity.ExerciseEntity
+import com.ironlog.app.data.local.entity.WorkoutSetEntity
+import com.ironlog.app.data.model.SetType
+import com.ironlog.app.data.model.WeightUnit
+import com.ironlog.app.domain.AnalyticsEngine
 import com.ironlog.app.domain.ChartPoint
+import com.ironlog.app.domain.ExerciseHistorySession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import java.time.LocalDate
-import kotlin.math.abs
+import kotlin.math.roundToInt
+
+sealed class ChartAiExportSource {
+    data class ExerciseSessions(
+        val exercise: ExerciseEntity,
+        val metricName: String,
+        val unit: WeightUnit,
+        val gymScope: String,
+        val chronologicalSessions: List<ExerciseHistorySession>,
+        val pinnedNote: String = ""
+    ) : ChartAiExportSource()
+
+    data class BodyWeightLogs(
+        val unit: WeightUnit,
+        val chronologicalMeasurements: List<BodyMeasurementEntity>
+    ) : ChartAiExportSource()
+}
 
 object ChartExporter {
 
@@ -31,267 +49,519 @@ object ChartExporter {
         return cleaned.ifEmpty { "chart" }.take(48)
     }
 
-    fun renderLineChartBitmap(
-        title: String,
-        subtitle: String,
-        points: List<ChartPoint>,
-        lineColorArgb: Int,
-        valueFormatter: (Float) -> String,
-        backgroundPoints: List<ChartPoint>? = null,
-        backgroundLineColorArgb: Int = 0xFF39C5CF.toInt(),
-        backgroundLabel: String = "BW",
-        backgroundValueFormatter: ((Float) -> String)? = null
-    ): Bitmap {
-        val width = 1440
-        val height = 900
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        // Dark card background
-        canvas.drawColor(0xFF0D1117.toInt())
-        val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF161B22.toInt()
+    fun formatSetForAi(
+        set: WorkoutSetEntity,
+        exercise: ExerciseEntity,
+        unit: WeightUnit
+    ): String {
+        val prefix = when (set.setType) {
+            SetType.WARMUP -> "[W] "
+            SetType.DROP_SET -> "[D] "
+            SetType.FAILURE -> "[F] "
+            SetType.NORMAL -> ""
         }
-        canvas.drawRoundRect(RectF(36f, 36f, width - 36f, height - 36f), 36f, 36f, cardPaint)
-
-        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFE6EDF3.toInt()
-            textSize = 44f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        val repsPart = if (exercise.isUnilateral && set.leftReps != null && set.rightReps != null) {
+            "L${set.leftReps}/R${set.rightReps}"
+        } else {
+            "${set.reps}"
         }
-        val subtitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF8B949E.toInt()
-            textSize = 28f
+        val loadPart = if (exercise.usesBodyweight) {
+            if (set.weightKg > 0.0) "BW+${Formatters.formatWeight(set.weightKg, unit)}" else "BW"
+        } else {
+            Formatters.formatWeight(set.weightKg, unit)
         }
-        val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF58A6FF.toInt()
-            textSize = 28f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.RIGHT
-        }
-
-        val displayTitle = title.ifBlank { "IronLog Progress" }
-        canvas.drawText(displayTitle, 84f, 118f, titlePaint)
-        canvas.drawText("IronLog", width - 84f, 114f, brandPaint)
-        if (subtitle.isNotBlank()) {
-            canvas.drawText(subtitle, 84f, 162f, subtitlePaint)
-        }
-
-        val maxVal = points.maxOf { it.value }.coerceAtLeast(1f)
-        val minVal = points.minOf { it.value }.coerceAtLeast(0f)
-        val yMin = if (maxVal == minVal) (minVal * 0.8f).coerceAtLeast(0f) else (minVal * 0.9f).coerceAtLeast(0f)
-        val yMax = if (maxVal == minVal) maxVal * 1.15f else maxVal * 1.08f
-        val ySpan = (yMax - yMin).coerceAtLeast(1f)
-
-        val peakPoint = points.maxBy { it.value }
-        val latestPoint = points.last()
-        val peakText = "Peak: ${peakPoint.detail ?: valueFormatter(maxVal)}"
-        val latestText = "Latest: ${latestPoint.detail ?: valueFormatter(latestPoint.value)}"
-
-        val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF8B949E.toInt()
-            textSize = 28f
-        }
-        val latestPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = lineColorArgb
-            textSize = 30f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-        canvas.drawText(peakText, 84f, 218f, peakPaint)
-        canvas.drawText(latestText, 84f, 258f, latestPaint)
-
-        val bgPoints = backgroundPoints?.takeIf { it.size == points.size && it.any { p -> p.value > 0f } }
-        val bgFmt = backgroundValueFormatter ?: valueFormatter
-        if (bgPoints != null) {
-            val bgMinRaw = bgPoints.minOf { it.value }
-            val bgMaxRaw = bgPoints.maxOf { it.value }
-            val rangeLabel = if (abs(bgMaxRaw - bgMinRaw) < 0.05f) {
-                bgFmt(bgMaxRaw)
-            } else {
-                "${bgFmt(bgMinRaw)}–${bgFmt(bgMaxRaw)}"
-            }
-            val bgLegendPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = backgroundLineColorArgb
-                textSize = 26f
-            }
-            canvas.drawText("$backgroundLabel behind ($rangeLabel)", 84f, 298f, bgLegendPaint)
-        }
-
-        val leftPad = 150f
-        val rightPad = 84f
-        val topPad = if (bgPoints != null) 340f else 310f
-        val bottomPad = height - 120f
-        val chartW = (width - leftPad - rightPad).coerceAtLeast(1f)
-        val chartH = (bottomPad - topPad).coerceAtLeast(1f)
-
-        val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF30363D.toInt()
-            strokeWidth = 2f
-        }
-        val axisTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF8B949E.toInt()
-            textSize = 22f
-            textAlign = Paint.Align.RIGHT
-        }
-
-        for (i in 0..3) {
-            val frac = i / 3f
-            val y = topPad + chartH * frac
-            canvas.drawLine(leftPad, y, width - rightPad, y, gridPaint)
-            val tickVal = yMax - ySpan * frac
-            canvas.drawText(Formatters.formatNumber(tickVal), leftPad - 18f, y + 8f, axisTextPaint)
-        }
-
-        // Background BW curve
-        if (bgPoints != null) {
-            val bgMinRaw = bgPoints.minOf { it.value }
-            val bgMaxRaw = bgPoints.maxOf { it.value }
-            val bgPad = maxOf((bgMaxRaw - bgMinRaw) * 0.35f, bgMaxRaw * 0.04f, 1f)
-            val bgYMin = (bgMinRaw - bgPad).coerceAtLeast(0f)
-            val bgYSpan = (bgMaxRaw + bgPad - bgYMin).coerceAtLeast(1f)
-            val bgBandTop = topPad + chartH * 0.15f
-            val bgBandH = (chartH * 0.85f).coerceAtLeast(1f)
-
-            val bgCoords = bgPoints.mapIndexed { idx, pt ->
-                val x = if (bgPoints.size == 1) leftPad + chartW / 2f else leftPad + chartW * (idx.toFloat() / (bgPoints.size - 1))
-                val norm = ((pt.value - bgYMin) / bgYSpan).coerceIn(0f, 1f)
-                x to (bgBandTop + bgBandH * (1f - norm))
-            }
-            if (bgCoords.size >= 2) {
-                val bgPath = Path().apply {
-                    moveTo(bgCoords.first().first, bgCoords.first().second)
-                    for (i in 1 until bgCoords.size) {
-                        val (px, py) = bgCoords[i - 1]
-                        val (cx, cy) = bgCoords[i]
-                        val mx = (px + cx) / 2f
-                        cubicTo(mx, py, mx, cy, cx, cy)
-                    }
-                }
-                val bgStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = (backgroundLineColorArgb and 0x00FFFFFF) or 0xB8000000.toInt()
-                    style = Paint.Style.STROKE
-                    strokeWidth = 4f
-                    strokeCap = Paint.Cap.ROUND
-                    pathEffect = DashPathEffect(floatArrayOf(18f, 14f), 0f)
-                }
-                canvas.drawPath(bgPath, bgStroke)
-            }
-        }
-
-        // Primary curve
-        val coords = points.mapIndexed { idx, pt ->
-            val x = if (points.size == 1) leftPad + chartW / 2f else leftPad + chartW * (idx.toFloat() / (points.size - 1))
-            val norm = ((pt.value - yMin) / ySpan).coerceIn(0f, 1f)
-            x to (topPad + chartH * (1f - norm))
-        }
-
-        if (coords.size >= 2) {
-            val linePath = Path().apply {
-                moveTo(coords.first().first, coords.first().second)
-                for (i in 1 until coords.size) {
-                    val (px, py) = coords[i - 1]
-                    val (cx, cy) = coords[i]
-                    val mx = (px + cx) / 2f
-                    cubicTo(mx, py, mx, cy, cx, cy)
-                }
-            }
-            val fillPath = Path(linePath).apply {
-                lineTo(coords.last().first, bottomPad)
-                lineTo(coords.first().first, bottomPad)
-                close()
-            }
-            val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.FILL
-                shader = LinearGradient(
-                    0f,
-                    topPad,
-                    0f,
-                    bottomPad,
-                    (lineColorArgb and 0x00FFFFFF) or 0x55000000,
-                    0x00000000,
-                    Shader.TileMode.CLAMP
-                )
-            }
-            canvas.drawPath(fillPath, fillPaint)
-
-            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = lineColorArgb
-                style = Paint.Style.STROKE
-                strokeWidth = 6f
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
-            canvas.drawPath(linePath, strokePaint)
-        }
-
-        val dotOuter = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = lineColorArgb }
-        val dotInner = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF161B22.toInt() }
-        coords.forEach { (x, y) ->
-            canvas.drawCircle(x, y, 9f, dotOuter)
-            canvas.drawCircle(x, y, 4f, dotInner)
-        }
-
-        // X-axis date labels
-        val labelIndices = when {
-            points.size <= 5 -> points.indices.toList()
-            else -> listOf(0, points.size / 4, points.size / 2, (points.size * 3) / 4, points.lastIndex).distinct()
-        }
-        val xLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF8B949E.toInt()
-            textSize = 24f
-            textAlign = Paint.Align.CENTER
-        }
-        labelIndices.forEach { idx ->
-            canvas.drawText(points[idx].label, coords[idx].first, bottomPad + 44f, xLabelPaint)
-        }
-
-        return bitmap
+        val rpePart = set.rpe?.let { " @${Formatters.formatNumber(it)}" } ?: ""
+        val prPart = if (set.isPr) " [PR]" else ""
+        return "$prefix$repsPart×$loadPart$rpePart$prPart"
     }
 
-    suspend fun saveBitmapToGallery(
+    fun escapeCsv(value: String): String {
+        return if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+            "\"${value.replace("\"", "\"\"")}\""
+        } else {
+            value
+        }
+    }
+
+    private fun escapeMdCell(value: String): String =
+        value.replace("|", "/").replace("\n", " ").replace("\r", "")
+
+    private fun formatIsoDateOrLive(timestampMillis: Long, isLive: Boolean, fallbackLabel: String = ""): String {
+        if (isLive) return "Live"
+        if (timestampMillis > 0L) return Formatters.millisToLocalDate(timestampMillis).toString()
+        return fallbackLabel.ifBlank { "—" }
+    }
+
+    private fun formatDeltaSummary(points: List<ChartPoint>, valueFormatter: (Float) -> String): String {
+        if (points.size < 2) return "—"
+        val first = points.first().value
+        val last = points.last().value
+        val diff = last - first
+        val sign = if (diff > 0f) "+" else ""
+        val formattedDiff = if (diff < 0f) "-${valueFormatter(-diff)}" else "$sign${valueFormatter(diff)}"
+        return if (first > 0f) {
+            val pct = (diff / first) * 100f
+            val pctSign = if (pct > 0f) "+" else ""
+            "$formattedDiff ($pctSign${Formatters.formatNumber(pct)}%)"
+        } else {
+            formattedDiff
+        }
+    }
+
+    fun buildMarkdownReport(
+        title: String,
+        subtitle: String = "",
+        rangeLabel: String = "All",
+        points: List<ChartPoint>,
+        filteredIndices: List<Int> = points.indices.toList(),
+        valueFormatter: (Float) -> String,
+        backgroundPoints: List<ChartPoint>? = null,
+        backgroundLabel: String = "BW",
+        backgroundValueFormatter: ((Float) -> String)? = null,
+        aiExportSource: ChartAiExportSource? = null
+    ): String {
+        when (aiExportSource) {
+            is ChartAiExportSource.ExerciseSessions -> {
+                val sessions = filteredIndices.mapNotNull { aiExportSource.chronologicalSessions.getOrNull(it) }
+                if (sessions.isNotEmpty()) {
+                    return buildExerciseMarkdown(
+                        source = aiExportSource,
+                        sessions = sessions,
+                        rangeLabel = rangeLabel,
+                        points = points,
+                        valueFormatter = valueFormatter
+                    )
+                }
+            }
+            is ChartAiExportSource.BodyWeightLogs -> {
+                val logs = filteredIndices.mapNotNull { aiExportSource.chronologicalMeasurements.getOrNull(it) }
+                if (logs.isNotEmpty()) {
+                    return buildBodyWeightMarkdown(
+                        source = aiExportSource,
+                        logs = logs,
+                        rangeLabel = rangeLabel
+                    )
+                }
+            }
+            null -> Unit
+        }
+        return buildGenericMarkdown(
+            title = title,
+            subtitle = subtitle,
+            rangeLabel = rangeLabel,
+            points = points,
+            valueFormatter = valueFormatter,
+            backgroundPoints = backgroundPoints,
+            backgroundLabel = backgroundLabel,
+            backgroundValueFormatter = backgroundValueFormatter
+        )
+    }
+
+    private fun buildExerciseMarkdown(
+        source: ChartAiExportSource.ExerciseSessions,
+        sessions: List<ExerciseHistorySession>,
+        rangeLabel: String,
+        points: List<ChartPoint>,
+        valueFormatter: (Float) -> String
+    ): String {
+        val ex = source.exercise
+        val unit = source.unit
+        val firstDate = formatIsoDateOrLive(sessions.first().dateMillis, sessions.first().workoutId == AnalyticsEngine.LIVE_WORKOUT_ID)
+        val lastDate = formatIsoDateOrLive(sessions.last().dateMillis, sessions.last().workoutId == AnalyticsEngine.LIVE_WORKOUT_ID)
+        val sessionWord = if (sessions.size == 1) "session" else "sessions"
+
+        val exMetaParts = mutableListOf("${ex.muscleGroup.displayName} • ${ex.equipment.displayName}")
+        if (ex.isUnilateral) exMetaParts += "Unilateral (L+R)"
+        if (ex.usesBodyweight) {
+            val pct = (ex.bodyweightFactor * 100.0).roundToInt()
+            exMetaParts += "Bodyweight ($pct% BW + added load)"
+        }
+
+        val sb = StringBuilder()
+        sb.appendLine("# IronLog Progress Report: ${ex.name}")
+        sb.appendLine("- **Metric:** ${source.metricName} (${unit.label})")
+        sb.appendLine("- **Date Range:** $rangeLabel (${sessions.size} $sessionWord: $firstDate to $lastDate)")
+        sb.appendLine("- **Gym:** ${source.gymScope}")
+        sb.appendLine("- **Exercise:** ${exMetaParts.joinToString(" • ")}")
+        if (source.pinnedNote.isNotBlank()) {
+            sb.appendLine("- **Pinned Notes:** ${source.pinnedNote}")
+        }
+        if (points.isNotEmpty()) {
+            val peakPoint = points.maxBy { it.value }
+            val latestPoint = points.last()
+            val peakText = peakPoint.detail ?: valueFormatter(peakPoint.value)
+            val peakDate = formatIsoDateOrLive(peakPoint.timestampMillis, peakPoint.label == "Live", peakPoint.label)
+            val latestText = latestPoint.detail ?: valueFormatter(latestPoint.value)
+            val latestDate = formatIsoDateOrLive(latestPoint.timestampMillis, latestPoint.label == "Live", latestPoint.label)
+            val deltaText = formatDeltaSummary(points, valueFormatter)
+            sb.appendLine("- **Selected Metric Summary:** Peak $peakText ($peakDate) | Latest $latestText ($latestDate) | Change: $deltaText")
+        }
+        sb.appendLine()
+
+        val includeBwCol = ex.usesBodyweight || sessions.any { it.bodyweightKg > 0.0 }
+        if (includeBwCol) {
+            sb.appendLine("| Date | Gym | Workout | BW | Max Load | Est. 1RM | Best Set Vol | Session Vol | Sets |")
+            sb.appendLine("|---|---|---|---|---|---|---|---|---|")
+        } else {
+            sb.appendLine("| Date | Gym | Workout | Max Load | Est. 1RM | Best Set Vol | Session Vol | Sets |")
+            sb.appendLine("|---|---|---|---|---|---|---|---|")
+        }
+
+        sessions.forEach { s ->
+            val dateStr = formatIsoDateOrLive(s.dateMillis, s.workoutId == AnalyticsEngine.LIVE_WORKOUT_ID)
+            val gymStr = s.gymName.ifBlank { "—" }
+            val workoutStr = s.workoutTitle.ifBlank { "—" }
+            val bwStr = if (s.bodyweightKg > 0.0) Formatters.formatWeight(s.bodyweightKg, unit) else "—"
+            val maxLoadStr = if (ex.usesBodyweight && s.effectiveBwLoadKg > 0.0 && s.maxWeightKg > 0.0) {
+                Formatters.formatBodyweightLoadBreakdown(s.effectiveBwLoadKg, s.maxAddedWeightKg, s.maxWeightKg, unit)
+            } else {
+                Formatters.formatWeight(s.maxWeightKg, unit)
+            }
+            val e1rmStr = Formatters.formatWeight(s.bestE1RmKg, unit)
+            val bestSetVolStr = if (s.bestSetVolumeReps > 0 && s.bestSetVolumeLoadKg > 0.0) {
+                Formatters.formatBestSetVolumeBreakdown(
+                    reps = s.bestSetVolumeReps,
+                    loadKg = s.bestSetVolumeLoadKg,
+                    volumeKg = s.bestSetVolumeKg,
+                    unit = unit,
+                    bwLoadKg = if (ex.usesBodyweight) s.effectiveBwLoadKg else 0.0,
+                    addedKg = s.bestSetVolumeAddedWeightKg
+                )
+            } else {
+                Formatters.formatWeight(s.bestSetVolumeKg, unit)
+            }
+            val sessionVolStr = Formatters.formatWeight(s.totalVolumeKg, unit)
+            val setsToExport = s.sets.filter { it.isCompleted }.ifEmpty { s.sets }
+            val setsStr = setsToExport.joinToString(", ") { formatSetForAi(it, ex, unit) }.ifBlank { "—" }
+
+            val cells = mutableListOf(
+                escapeMdCell(dateStr),
+                escapeMdCell(gymStr),
+                escapeMdCell(workoutStr)
+            )
+            if (includeBwCol) cells += escapeMdCell(bwStr)
+            cells += listOf(
+                escapeMdCell(maxLoadStr),
+                escapeMdCell(e1rmStr),
+                escapeMdCell(bestSetVolStr),
+                escapeMdCell(sessionVolStr),
+                escapeMdCell(setsStr)
+            )
+            sb.appendLine("| ${cells.joinToString(" | ")} |")
+        }
+
+        sb.appendLine()
+        sb.append("> **AI Coaching Prompt:** Analyze my progression, volume, and RPE trends above, flag any plateaus or fatigue signs, and suggest load/rep targets for my next session.")
+        return sb.toString().trimEnd()
+    }
+
+    private fun buildBodyWeightMarkdown(
+        source: ChartAiExportSource.BodyWeightLogs,
+        logs: List<BodyMeasurementEntity>,
+        rangeLabel: String
+    ): String {
+        val unit = source.unit
+        val firstDate = formatIsoDateOrLive(logs.first().dateMillis, isLive = false)
+        val lastDate = formatIsoDateOrLive(logs.last().dateMillis, isLive = false)
+        val entryWord = if (logs.size == 1) "entry" else "entries"
+        val weights = logs.mapNotNull { it.weightKg }
+
+        val sb = StringBuilder()
+        sb.appendLine("# IronLog Body Weight Report (${unit.label})")
+        sb.appendLine("- **Date Range:** $rangeLabel (${logs.size} $entryWord: $firstDate to $lastDate)")
+        if (weights.isNotEmpty()) {
+            val startStr = Formatters.formatWeight(weights.first(), unit)
+            val latestStr = Formatters.formatWeight(weights.last(), unit)
+            val minStr = Formatters.formatWeight(weights.min(), unit)
+            val maxStr = Formatters.formatWeight(weights.max(), unit)
+            val diff = weights.last() - weights.first()
+            val diffDisplay = Formatters.kgToDisplay(diff, unit)
+            val sign = if (diffDisplay > 0.0) "+" else ""
+            val changeStr = "$sign${Formatters.formatNumber(diffDisplay)} ${unit.label}"
+            sb.appendLine("- **Summary:** Start $startStr | Latest $latestStr | Min $minStr | Max $maxStr | Change: $changeStr")
+        }
+        sb.appendLine()
+
+        val hasBf = logs.any { it.bodyFatPercent != null }
+        val hasWaist = logs.any { it.waistCm != null }
+        val hasChest = logs.any { it.chestCm != null }
+        val hasArms = logs.any { it.armsCm != null }
+        val hasThighs = logs.any { it.thighsCm != null }
+        val hasNotes = logs.any { it.notes.isNotBlank() }
+
+        val headers = mutableListOf("Date", "Weight (${unit.label})")
+        if (hasBf) headers += "Body Fat (%)"
+        if (hasWaist) headers += "Waist (${unit.lengthLabel})"
+        if (hasChest) headers += "Chest (${unit.lengthLabel})"
+        if (hasArms) headers += "Arms (${unit.lengthLabel})"
+        if (hasThighs) headers += "Thighs (${unit.lengthLabel})"
+        if (hasNotes) headers += "Notes"
+
+        sb.appendLine("| ${headers.joinToString(" | ")} |")
+        sb.appendLine("|${headers.joinToString("|") { "---" }}|")
+
+        logs.forEach { m ->
+            val row = mutableListOf(
+                escapeMdCell(formatIsoDateOrLive(m.dateMillis, isLive = false)),
+                escapeMdCell(m.weightKg?.let { Formatters.formatWeight(it, unit) } ?: "—")
+            )
+            if (hasBf) row += escapeMdCell(m.bodyFatPercent?.let { "${Formatters.formatNumber(it)}%" } ?: "—")
+            if (hasWaist) row += escapeMdCell(m.waistCm?.let { Formatters.formatLength(it, unit) } ?: "—")
+            if (hasChest) row += escapeMdCell(m.chestCm?.let { Formatters.formatLength(it, unit) } ?: "—")
+            if (hasArms) row += escapeMdCell(m.armsCm?.let { Formatters.formatLength(it, unit) } ?: "—")
+            if (hasThighs) row += escapeMdCell(m.thighsCm?.let { Formatters.formatLength(it, unit) } ?: "—")
+            if (hasNotes) row += escapeMdCell(m.notes.ifBlank { "—" })
+            sb.appendLine("| ${row.joinToString(" | ")} |")
+        }
+
+        sb.appendLine()
+        sb.append("> **AI Coaching Prompt:** Analyze my body weight and measurement trend above and advise whether my rate of change aligns with my current training phase.")
+        return sb.toString().trimEnd()
+    }
+
+    private fun buildGenericMarkdown(
+        title: String,
+        subtitle: String,
+        rangeLabel: String,
+        points: List<ChartPoint>,
+        valueFormatter: (Float) -> String,
+        backgroundPoints: List<ChartPoint>?,
+        backgroundLabel: String,
+        backgroundValueFormatter: ((Float) -> String)?
+    ): String {
+        val sb = StringBuilder()
+        sb.appendLine("# IronLog Progress Report: ${title.ifBlank { "Progress" }}")
+        if (subtitle.isNotBlank()) {
+            sb.appendLine("- **Scope:** $subtitle")
+        }
+        sb.appendLine("- **Date Range:** $rangeLabel (${points.size} data ${if (points.size == 1) "point" else "points"})")
+        if (points.isNotEmpty()) {
+            val peakPoint = points.maxBy { it.value }
+            val latestPoint = points.last()
+            val peakText = peakPoint.detail ?: valueFormatter(peakPoint.value)
+            val latestText = latestPoint.detail ?: valueFormatter(latestPoint.value)
+            val deltaText = formatDeltaSummary(points, valueFormatter)
+            sb.appendLine("- **Summary:** Peak $peakText (${peakPoint.label}) | Latest $latestText (${latestPoint.label}) | Change: $deltaText")
+        }
+        sb.appendLine()
+
+        val bg = backgroundPoints?.takeIf { it.size == points.size }
+        val bgFmt = backgroundValueFormatter ?: valueFormatter
+        val hasDetail = points.any { !it.detail.isNullOrBlank() }
+
+        val headers = mutableListOf("Date", "Value")
+        if (bg != null) headers += backgroundLabel
+        if (hasDetail) headers += "Detail"
+
+        sb.appendLine("| ${headers.joinToString(" | ")} |")
+        sb.appendLine("|${headers.joinToString("|") { "---" }}|")
+
+        points.forEachIndexed { idx, pt ->
+            val dateStr = if (pt.timestampMillis > 0L) {
+                Formatters.millisToLocalDate(pt.timestampMillis).toString()
+            } else {
+                pt.label
+            }
+            val row = mutableListOf(escapeMdCell(dateStr), escapeMdCell(valueFormatter(pt.value)))
+            if (bg != null) row += escapeMdCell(bgFmt(bg[idx].value))
+            if (hasDetail) row += escapeMdCell(pt.detail.orEmpty().ifBlank { "—" })
+            sb.appendLine("| ${row.joinToString(" | ")} |")
+        }
+
+        sb.appendLine()
+        sb.append("> **AI Coaching Prompt:** Analyze this trend and suggest adjustments for my upcoming training.")
+        return sb.toString().trimEnd()
+    }
+
+    fun buildCsvReport(
+        title: String,
+        subtitle: String = "",
+        rangeLabel: String = "All",
+        points: List<ChartPoint>,
+        filteredIndices: List<Int> = points.indices.toList(),
+        valueFormatter: (Float) -> String,
+        backgroundPoints: List<ChartPoint>? = null,
+        backgroundLabel: String = "BW",
+        backgroundValueFormatter: ((Float) -> String)? = null,
+        aiExportSource: ChartAiExportSource? = null
+    ): String {
+        when (aiExportSource) {
+            is ChartAiExportSource.ExerciseSessions -> {
+                val sessions = filteredIndices.mapNotNull { aiExportSource.chronologicalSessions.getOrNull(it) }
+                if (sessions.isNotEmpty()) {
+                    val ex = aiExportSource.exercise
+                    val unit = aiExportSource.unit
+                    val u = unit.label
+                    val sb = StringBuilder()
+                    sb.appendLine("date,gym,workout,bodyweight_$u,max_load_$u,added_load_$u,est_1rm_$u,best_set_volume_$u,session_volume_$u,sets")
+                    sessions.forEach { s ->
+                        val dateStr = formatIsoDateOrLive(s.dateMillis, s.workoutId == AnalyticsEngine.LIVE_WORKOUT_ID)
+                        val bwVal = if (s.bodyweightKg > 0.0) Formatters.formatNumber(Formatters.kgToDisplay(s.bodyweightKg, unit)) else ""
+                        val maxLoadVal = Formatters.formatNumber(Formatters.kgToDisplay(s.maxWeightKg, unit))
+                        val addedLoadVal = if (ex.usesBodyweight) Formatters.formatNumber(Formatters.kgToDisplay(s.maxAddedWeightKg, unit)) else ""
+                        val e1rmVal = Formatters.formatNumber(Formatters.kgToDisplay(s.bestE1RmKg, unit))
+                        val bestSetVolVal = Formatters.formatNumber(Formatters.kgToDisplay(s.bestSetVolumeKg, unit))
+                        val sessVolVal = Formatters.formatNumber(Formatters.kgToDisplay(s.totalVolumeKg, unit))
+                        val setsToExport = s.sets.filter { it.isCompleted }.ifEmpty { s.sets }
+                        val setsStr = setsToExport.joinToString("; ") { formatSetForAi(it, ex, unit) }
+
+                        sb.appendLine(
+                            listOf(
+                                dateStr,
+                                s.gymName,
+                                s.workoutTitle,
+                                bwVal,
+                                maxLoadVal,
+                                addedLoadVal,
+                                e1rmVal,
+                                bestSetVolVal,
+                                sessVolVal,
+                                setsStr
+                            ).joinToString(",") { escapeCsv(it) }
+                        )
+                    }
+                    return sb.toString().trimEnd()
+                }
+            }
+            is ChartAiExportSource.BodyWeightLogs -> {
+                val logs = filteredIndices.mapNotNull { aiExportSource.chronologicalMeasurements.getOrNull(it) }
+                if (logs.isNotEmpty()) {
+                    val unit = aiExportSource.unit
+                    val u = unit.label
+                    val len = unit.lengthLabel
+                    val sb = StringBuilder()
+                    sb.appendLine("date,weight_$u,body_fat_pct,waist_$len,chest_$len,arms_$len,thighs_$len,notes")
+                    logs.forEach { m ->
+                        val dateStr = formatIsoDateOrLive(m.dateMillis, isLive = false)
+                        val wVal = m.weightKg?.let { Formatters.formatNumber(Formatters.kgToDisplay(it, unit)) } ?: ""
+                        val bfVal = m.bodyFatPercent?.let { Formatters.formatNumber(it) } ?: ""
+                        val waistVal = m.waistCm?.let { Formatters.formatNumber(Formatters.cmToDisplay(it, unit)) } ?: ""
+                        val chestVal = m.chestCm?.let { Formatters.formatNumber(Formatters.cmToDisplay(it, unit)) } ?: ""
+                        val armsVal = m.armsCm?.let { Formatters.formatNumber(Formatters.cmToDisplay(it, unit)) } ?: ""
+                        val thighsVal = m.thighsCm?.let { Formatters.formatNumber(Formatters.cmToDisplay(it, unit)) } ?: ""
+                        sb.appendLine(
+                            listOf(dateStr, wVal, bfVal, waistVal, chestVal, armsVal, thighsVal, m.notes)
+                                .joinToString(",") { escapeCsv(it) }
+                        )
+                    }
+                    return sb.toString().trimEnd()
+                }
+            }
+            null -> Unit
+        }
+
+        val bg = backgroundPoints?.takeIf { it.size == points.size }
+        val bgFmt = backgroundValueFormatter ?: valueFormatter
+        val sb = StringBuilder()
+        val header = mutableListOf("date", "label", "value")
+        if (bg != null) header += backgroundLabel.lowercase().replace(" ", "_")
+        header += "detail"
+        sb.appendLine(header.joinToString(",") { escapeCsv(it) })
+
+        points.forEachIndexed { idx, pt ->
+            val dateStr = if (pt.timestampMillis > 0L) {
+                Formatters.millisToLocalDate(pt.timestampMillis).toString()
+            } else {
+                pt.label
+            }
+            val row = mutableListOf(dateStr, pt.label, valueFormatter(pt.value))
+            if (bg != null) row += bgFmt(bg[idx].value)
+            row += pt.detail.orEmpty()
+            sb.appendLine(row.joinToString(",") { escapeCsv(it) })
+        }
+        return sb.toString().trimEnd()
+    }
+
+    fun copyToClipboard(
         context: Context,
-        bitmap: Bitmap,
-        fileBaseName: String
+        label: String,
+        text: String
+    ): Result<String> = runCatching {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            ?: error("Clipboard unavailable")
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+        "Copied AI report — paste into Gemini!"
+    }
+
+    suspend fun saveTextToDownloads(
+        context: Context,
+        content: String,
+        fileBaseName: String,
+        extension: String,
+        mimeType: String
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val safeName = sanitizeFileName(fileBaseName)
-            val fileName = "IronLog_${safeName}_${LocalDate.now()}.png"
+            val fileName = "IronLog_${safeName}_${LocalDate.now()}.$extension"
+            val bytes = content.toByteArray(Charsets.UTF_8)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/IronLog")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                    put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                    put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/IronLog")
+                    put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val resolver = context.contentResolver
-                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: error("Could not create MediaStore image entry")
+                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: error("Could not create Downloads entry")
                 try {
                     resolver.openOutputStream(uri)?.use { out ->
-                        if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-                            error("PNG compression failed")
-                        }
-                    } ?: error("Could not open image output stream")
+                        out.write(bytes)
+                    } ?: error("Could not open output stream")
                     values.clear()
-                    values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                    values.put(MediaStore.Downloads.IS_PENDING, 0)
                     resolver.update(uri, values, null, null)
                 } catch (t: Throwable) {
                     resolver.delete(uri, null, null)
                     throw t
                 }
-                "Saved to Pictures/IronLog/$fileName"
+                "Saved to Downloads/IronLog/$fileName"
             } else {
-                val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "IronLog")
+                val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "IronLog")
                 if (!dir.exists()) dir.mkdirs()
                 val outFile = File(dir, fileName)
-                FileOutputStream(outFile).use { out ->
-                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-                        error("PNG compression failed")
-                    }
-                }
+                outFile.writeBytes(bytes)
                 "Saved ${outFile.name}"
             }
         }
+    }
+
+    suspend fun shareTextFile(
+        context: Context,
+        content: String,
+        fileBaseName: String,
+        extension: String,
+        mimeType: String,
+        chooserTitle: String
+    ): Result<String> = runCatching {
+        val outFile = withContext(Dispatchers.IO) {
+            val safeName = sanitizeFileName(fileBaseName)
+            val fileName = "IronLog_${safeName}_${LocalDate.now()}.$extension"
+            val dir = File(context.cacheDir, "exports")
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, fileName)
+            file.writeText(content, Charsets.UTF_8)
+            file
+        }
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            outFile
+        )
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = mimeType
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, fileBaseName)
+            clipData = ClipData.newRawUri(fileBaseName, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(sendIntent, chooserTitle).apply {
+            if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        withContext(Dispatchers.Main) {
+            context.startActivity(chooser)
+        }
+        "Sharing ${outFile.name}"
     }
 }

@@ -75,6 +75,7 @@ import com.ironlog.app.ui.theme.EmeraldGreen
 import com.ironlog.app.ui.theme.GoldPr
 import com.ironlog.app.ui.theme.WarmupAmber
 import com.ironlog.app.ui.theme.accentColor
+import com.ironlog.app.util.ChartAiExportSource
 import com.ironlog.app.util.Formatters
 
 @Composable
@@ -488,17 +489,19 @@ private fun BodyMeasurementsTabContent(
     onImportCsv: () -> Unit,
     onDelete: (BodyMeasurementEntity) -> Unit
 ) {
-    val weightPoints = remember(measurements, unit) {
+    val chronologicalWeightLogs = remember(measurements) {
         measurements
             .filter { it.weightKg != null }
             .reversed()
-            .map {
-                ChartPoint(
-                    label = Formatters.formatShortDate(it.dateMillis),
-                    value = Formatters.kgToDisplay(it.weightKg!!, unit).toFloat(),
-                    timestampMillis = it.dateMillis
-                )
-            }
+    }
+    val weightPoints = remember(chronologicalWeightLogs, unit) {
+        chronologicalWeightLogs.map {
+            ChartPoint(
+                label = Formatters.formatShortDate(it.dateMillis),
+                value = Formatters.kgToDisplay(it.weightKg!!, unit).toFloat(),
+                timestampMillis = it.dateMillis
+            )
+        }
     }
 
     val latest = measurements.firstOrNull()
@@ -576,7 +579,11 @@ private fun BodyMeasurementsTabContent(
                         lineColor = EmeraldGreen,
                         valueFormatter = { "${Formatters.formatNumber(it)} ${unit.label}" },
                         emptyMessage = "Log body weight entries to visualize your trend",
-                        chartTitle = "Body Weight Trend (${unit.label})"
+                        chartTitle = "Body Weight Trend (${unit.label})",
+                        aiExportSource = ChartAiExportSource.BodyWeightLogs(
+                            unit = unit,
+                            chronologicalMeasurements = chronologicalWeightLogs
+                        )
                     )
                 }
             }

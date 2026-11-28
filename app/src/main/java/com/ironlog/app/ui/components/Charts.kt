@@ -22,8 +22,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,7 +56,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -63,10 +68,10 @@ import com.ironlog.app.domain.AnalyticsEngine
 import com.ironlog.app.domain.ChartPoint
 import com.ironlog.app.domain.ChartTimeRange
 import com.ironlog.app.domain.MuscleDistributionItem
+import com.ironlog.app.util.ChartAiExportSource
 import com.ironlog.app.util.ChartExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -86,7 +91,8 @@ fun LineTrendChart(
     chartTitle: String = "",
     chartSubtitle: String = "",
     showTimeRangeFilter: Boolean = true,
-    showDownloadButton: Boolean = true
+    showDownloadButton: Boolean = true,
+    aiExportSource: ChartAiExportSource? = null
 ) {
     if (points.isEmpty() || points.all { it.value == 0f }) {
         Box(
@@ -189,54 +195,171 @@ fun LineTrendChart(
                 }
 
                 if (showDownloadButton && filteredPoints.isNotEmpty() && filteredPoints.any { it.value > 0f }) {
-                    val lineArgb = lineColor.toArgb()
-                    val bgArgb = backgroundLineColor.toArgb()
-                    IconButton(
-                        onClick = {
-                            scope.launch {
-                                val rangeSuffix = if (showTimeRangeFilter && hasTimestamps) {
-                                    if (selectedRange == ChartTimeRange.CUSTOM) {
-                                        "${customStartDate.format(dateChipFmt)} – ${customEndDate.format(dateChipFmt)}"
-                                    } else {
-                                        selectedRange.label
-                                    }
-                                } else ""
-                                val combinedSub = listOf(chartSubtitle, rangeSuffix)
-                                    .filter { it.isNotBlank() }
-                                    .joinToString(" • ")
-                                val bmp = withContext(Dispatchers.Default) {
-                                    ChartExporter.renderLineChartBitmap(
-                                        title = chartTitle.ifBlank { "IronLog Graph" },
-                                        subtitle = combinedSub,
-                                        points = filteredPoints,
-                                        lineColorArgb = lineArgb,
-                                        valueFormatter = valueFormatter,
-                                        backgroundPoints = filteredBgSource,
-                                        backgroundLineColorArgb = bgArgb,
-                                        backgroundLabel = backgroundLabel,
-                                        backgroundValueFormatter = backgroundValueFormatter
+                    var showExportMenu by remember { mutableStateOf(false) }
+                    val rangeLabel = if (showTimeRangeFilter && hasTimestamps) {
+                        when (selectedRange) {
+                            ChartTimeRange.ALL -> "All Time"
+                            ChartTimeRange.THREE_MONTHS -> "Last 3 Months"
+                            ChartTimeRange.SIX_MONTHS -> "Last 6 Months"
+                            ChartTimeRange.ONE_YEAR -> "Last 1 Year"
+                            ChartTimeRange.CUSTOM -> "$customStartDate to $customEndDate"
+                        }
+                    } else {
+                        "All Time"
+                    }
+                    val exportTitle = chartTitle.ifBlank { "IronLog Progress" }
+                    val exportBaseName = chartTitle.ifBlank { "progress" }
+
+                    fun buildMd(): String = ChartExporter.buildMarkdownReport(
+                        title = exportTitle,
+                        subtitle = chartSubtitle,
+                        rangeLabel = rangeLabel,
+                        points = filteredPoints,
+                        filteredIndices = filteredIndices,
+                        valueFormatter = valueFormatter,
+                        backgroundPoints = filteredBgSource,
+                        backgroundLabel = backgroundLabel,
+                        backgroundValueFormatter = backgroundValueFormatter,
+                        aiExportSource = aiExportSource
+                    )
+
+                    fun buildCsv(): String = ChartExporter.buildCsvReport(
+                        title = exportTitle,
+                        subtitle = chartSubtitle,
+                        rangeLabel = rangeLabel,
+                        points = filteredPoints,
+                        filteredIndices = filteredIndices,
+                        valueFormatter = valueFormatter,
+                        backgroundPoints = filteredBgSource,
+                        backgroundLabel = backgroundLabel,
+                        backgroundValueFormatter = backgroundValueFormatter,
+                        aiExportSource = aiExportSource
+                    )
+
+                    Box {
+                        IconButton(
+                            onClick = { showExportMenu = true },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Download,
+                                contentDescription = "Export for AI",
+                                tint = lineColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showExportMenu,
+                            onDismissRequest = { showExportMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Copy for AI (Markdown)") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.ContentCopy,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
                                     )
+                                },
+                                onClick = {
+                                    showExportMenu = false
+                                    val md = buildMd()
+                                    val res = ChartExporter.copyToClipboard(
+                                        context = context,
+                                        label = exportTitle,
+                                        text = md
+                                    )
+                                    res.onSuccess { msg ->
+                                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                    }.onFailure { err ->
+                                        Toast.makeText(context, "Copy failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
-                                val res = ChartExporter.saveBitmapToGallery(
-                                    context = context,
-                                    bitmap = bmp,
-                                    fileBaseName = chartTitle.ifBlank { "graph" }
-                                )
-                                res.onSuccess { msg ->
-                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                                }.onFailure { err ->
-                                    Toast.makeText(context, "Export failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Share .md to Gemini / AI") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Share,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                onClick = {
+                                    showExportMenu = false
+                                    scope.launch {
+                                        val md = buildMd()
+                                        val res = ChartExporter.shareTextFile(
+                                            context = context,
+                                            content = md,
+                                            fileBaseName = exportBaseName,
+                                            extension = "md",
+                                            mimeType = "text/markdown",
+                                            chooserTitle = "Share progress with Gemini or AI"
+                                        )
+                                        res.onFailure { err ->
+                                            Toast.makeText(context, "Share failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                 }
-                            }
-                        },
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Download,
-                            contentDescription = "Download graph PNG",
-                            tint = lineColor,
-                            modifier = Modifier.size(18.dp)
-                        )
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Save .md file") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Description,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                onClick = {
+                                    showExportMenu = false
+                                    scope.launch {
+                                        val md = buildMd()
+                                        val res = ChartExporter.saveTextToDownloads(
+                                            context = context,
+                                            content = md,
+                                            fileBaseName = exportBaseName,
+                                            extension = "md",
+                                            mimeType = "text/markdown"
+                                        )
+                                        res.onSuccess { msg ->
+                                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                        }.onFailure { err ->
+                                            Toast.makeText(context, "Save failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Save .csv file") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.TableChart,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                onClick = {
+                                    showExportMenu = false
+                                    scope.launch {
+                                        val csv = buildCsv()
+                                        val res = ChartExporter.saveTextToDownloads(
+                                            context = context,
+                                            content = csv,
+                                            fileBaseName = exportBaseName,
+                                            extension = "csv",
+                                            mimeType = "text/csv"
+                                        )
+                                        res.onSuccess { msg ->
+                                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                        }.onFailure { err ->
+                                            Toast.makeText(context, "Save failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
