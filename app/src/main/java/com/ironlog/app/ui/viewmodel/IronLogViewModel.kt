@@ -205,6 +205,41 @@ data class ActiveWorkoutUiState(
     }
 }
 
+internal fun hasRoutineChanged(
+    activeRoutine: RoutineWithExercises?,
+    activeExercises: List<ActiveExerciseUi>
+): Boolean {
+    if (activeRoutine == null || activeRoutine.routine.isTemplate) return false
+    val orig = activeRoutine.exercises.sortedBy { it.routineExercise.orderIndex }
+    if (orig.size != activeExercises.size) return true
+
+    return orig.zip(activeExercises).any { (rEx, aEx) ->
+        val re = rEx.routineExercise
+        if (re.exerciseId != aEx.exercise.id ||
+            re.restSeconds != aEx.restSeconds ||
+            re.notes.trim() != aEx.notes.trim()
+        ) {
+            return@any true
+        }
+        val planned = re.plannedSets
+        if (planned.isNotEmpty()) {
+            if (planned.size != aEx.sets.size) return@any true
+            planned.zip(aEx.sets).any { (p, a) ->
+                p.setType != a.setType || (
+                    p.setType == SetType.CLUSTER && (
+                        (p.clusterMiniSets ?: 4) != a.clusterTargetMiniSets ||
+                            (p.clusterRepsPerMini ?: 1) != a.clusterRepsPerMini ||
+                            (p.clusterIntraRestSeconds ?: 30) != a.clusterIntraRestSeconds
+                        )
+                    )
+            }
+        } else {
+            val workingSets = aEx.sets.count { it.setType != SetType.WARMUP }.coerceAtLeast(1)
+            re.targetSets != workingSets || aEx.sets.any { it.setType != SetType.NORMAL }
+        }
+    }
+}
+
 class IronLogViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = application as IronLogApplication
@@ -1718,6 +1753,8 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                                 val l = s.leftRepsText.toIntOrNull() ?: 0
                                 val r = s.rightRepsText.toIntOrNull() ?: 0
                                 maxOf(l, r).takeIf { it > 0 }?.toString() ?: "8-12"
+                            } else if (s.setType == SetType.CLUSTER) {
+                                s.repsText.ifBlank { (s.clusterTargetMiniSets * s.clusterRepsPerMini).toString() }
                             } else {
                                 s.repsText.ifBlank { "8-12" }
                             }

@@ -72,6 +72,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -135,6 +136,7 @@ import com.ironlog.app.ui.viewmodel.ActiveExerciseUi
 import com.ironlog.app.ui.viewmodel.ActiveSetUi
 import com.ironlog.app.ui.viewmodel.ActiveWorkoutUiState
 import com.ironlog.app.ui.viewmodel.RestTimerUiState
+import com.ironlog.app.ui.viewmodel.hasRoutineChanged
 import com.ironlog.app.util.Formatters
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -582,31 +584,18 @@ fun ActiveWorkoutScreen(
     }
 
     if (showFinishDialog) {
-        var saveAsRoutine by remember { mutableStateOf(false) }
         var routineName by remember { mutableStateOf(state.title) }
         val routineChanged = remember(activeRoutine, state.exercises) {
-            if (activeRoutine == null || activeRoutine.routine.isTemplate) {
-                false
-            } else {
-                val orig = activeRoutine.exercises.sortedBy { it.routineExercise.orderIndex }
-                if (orig.size != state.exercises.size) {
-                    true
-                } else {
-                    orig.zip(state.exercises).any { (rEx, aEx) ->
-                        val workingSets = aEx.sets.count { it.setType != SetType.WARMUP }.coerceAtLeast(1)
-                        rEx.routineExercise.exerciseId != aEx.exercise.id ||
-                            rEx.routineExercise.targetSets != workingSets
-                    }
-                }
-            }
+            hasRoutineChanged(activeRoutine, state.exercises)
         }
-        var updateOriginalRoutine by remember(routineChanged) { mutableStateOf(false) }
+        // 0 = Neither (just save workout), 1 = Update original routine, 2 = Save as new routine
+        var routineChoice by remember(routineChanged) { mutableIntStateOf(0) }
 
         AlertDialog(
             onDismissRequest = { showFinishDialog = false },
             title = { Text("Finish Workout?") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = if (completedSets == 0) {
                             "You haven't checked off any sets yet. Check off your completed sets first."
@@ -615,41 +604,57 @@ fun ActiveWorkoutScreen(
                         }
                     )
                     if (completedSets > 0 && activeRoutine != null && !activeRoutine.routine.isTemplate && routineChanged) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable {
-                                updateOriginalRoutine = !updateOriginalRoutine
-                                if (updateOriginalRoutine) saveAsRoutine = false
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Text(
+                            text = "You changed this workout — update your routine?",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        listOf(
+                            0 to "Neither — just save workout",
+                            1 to "Update \"${activeRoutine.routine.name}\"",
+                            2 to "Save as a new routine"
+                        ).forEach { (option, label) ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { routineChoice = option }
+                            ) {
+                                RadioButton(
+                                    selected = routineChoice == option,
+                                    onClick = { routineChoice = option }
+                                )
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
                             }
-                        ) {
-                            Checkbox(
-                                checked = updateOriginalRoutine,
-                                onCheckedChange = {
-                                    updateOriginalRoutine = it
-                                    if (it) saveAsRoutine = false
-                                }
-                            )
-                            Text("Update \"${activeRoutine.routine.name}\" routine with today's changes")
                         }
-                    }
-                    if (completedSets > 0 && state.exercises.isNotEmpty()) {
+                        if (routineChoice == 2) {
+                            OutlinedTextField(
+                                value = routineName,
+                                onValueChange = { routineName = it },
+                                label = { Text("Routine Name") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    } else if (completedSets > 0 && state.exercises.isNotEmpty()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.clickable {
-                                saveAsRoutine = !saveAsRoutine
-                                if (saveAsRoutine) updateOriginalRoutine = false
+                                routineChoice = if (routineChoice == 2) 0 else 2
                             }
                         ) {
                             Checkbox(
-                                checked = saveAsRoutine,
-                                onCheckedChange = {
-                                    saveAsRoutine = it
-                                    if (it) updateOriginalRoutine = false
-                                }
+                                checked = routineChoice == 2,
+                                onCheckedChange = { routineChoice = if (it) 2 else 0 }
                             )
                             Text("Save exercises as a new routine")
                         }
-                        if (saveAsRoutine) {
+                        if (routineChoice == 2) {
                             OutlinedTextField(
                                 value = routineName,
                                 onValueChange = { routineName = it },
@@ -665,7 +670,11 @@ fun ActiveWorkoutScreen(
                 Button(
                     onClick = {
                         showFinishDialog = false
-                        onFinish(saveAsRoutine, routineName, updateOriginalRoutine)
+                        onFinish(
+                            routineChoice == 2,
+                            routineName,
+                            routineChoice == 1
+                        )
                     },
                     enabled = completedSets > 0,
                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen)
