@@ -3,6 +3,7 @@ package com.ironlog.app.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -589,57 +591,62 @@ fun RoutineEditorScreen(
                                 Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(start = 38.dp, top = 3.dp, bottom = 3.dp)
+                                        .padding(top = 3.dp, bottom = 3.dp)
                                         .clickable { clusterConfigTarget = idx to set },
                                     shape = RoundedCornerShape(8.dp),
                                     color = ClusterCyan.copy(alpha = 0.08f),
                                     border = BorderStroke(1.dp, ClusterCyan.copy(alpha = 0.3f))
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 5.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
+                                        val canDec = set.clusterMiniSets > 2
+                                        Box(
+                                            modifier = Modifier
+                                                .size(width = 30.dp, height = 26.dp)
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(
+                                                    MaterialTheme.colorScheme.surfaceVariant.copy(
+                                                        alpha = if (canDec) 0.75f else 0.35f
+                                                    )
+                                                )
+                                                .then(
+                                                    if (canDec) Modifier.clickable {
+                                                        val newMini = (set.clusterMiniSets - 1).coerceAtLeast(2)
+                                                        updateThisSet {
+                                                            it.copy(
+                                                                clusterMiniSets = newMini,
+                                                                repsText = (newMini * it.clusterRepsPerMini).toString()
+                                                            )
+                                                        }
+                                                    } else Modifier
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "−",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (canDec) ClusterCyan else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                                            )
+                                        }
                                         Row(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .horizontalScroll(rememberScrollState()),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            val canDec = set.clusterMiniSets > 2
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(26.dp)
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(
-                                                        MaterialTheme.colorScheme.surfaceVariant.copy(
-                                                            alpha = if (canDec) 0.75f else 0.35f
-                                                        )
-                                                    )
-                                                    .then(
-                                                        if (canDec) Modifier.clickable {
-                                                            val newMini = (set.clusterMiniSets - 1).coerceAtLeast(2)
-                                                            updateThisSet {
-                                                                it.copy(
-                                                                    clusterMiniSets = newMini,
-                                                                    repsText = (newMini * it.clusterRepsPerMini).toString()
-                                                                )
-                                                            }
-                                                        } else Modifier
-                                                    ),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = "−",
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = if (canDec) ClusterCyan else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-                                                )
-                                            }
                                             val pattern = List(set.clusterMiniSets) { set.clusterRepsPerMini }.joinToString("+")
                                             Text(
                                                 text = "Cluster: $pattern • ${set.clusterIntraRestSeconds}s intra",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = ClusterCyan
+                                                color = ClusterCyan,
+                                                maxLines = 1,
+                                                softWrap = false
                                             )
                                             val canInc = set.clusterMiniSets < 10
                                             Box(
@@ -672,12 +679,24 @@ fun RoutineEditorScreen(
                                                 )
                                             }
                                         }
-                                        Text(
-                                            text = "Edit",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = ClusterCyan
-                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .height(26.dp)
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(ClusterCyan.copy(alpha = 0.16f))
+                                                .clickable { clusterConfigTarget = idx to set }
+                                                .padding(horizontal = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "Edit",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = ClusterCyan,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
                                     }
                                 }
                             }

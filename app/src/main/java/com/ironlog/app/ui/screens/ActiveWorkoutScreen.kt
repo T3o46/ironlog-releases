@@ -1706,25 +1706,24 @@ private fun ClusterSetStrip(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 38.dp, top = 4.dp),
+            .padding(top = 4.dp),
         shape = RoundedCornerShape(10.dp),
         color = ClusterCyan.copy(alpha = 0.08f),
         border = BorderStroke(1.dp, ClusterCyan.copy(alpha = 0.3f))
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // Pinned left under SET column
                 Box(
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(width = 30.dp, height = 28.dp)
                         .clip(RoundedCornerShape(7.dp))
                         .background(
                             MaterialTheme.colorScheme.surfaceVariant.copy(
@@ -1742,68 +1741,78 @@ private fun ClusterSetStrip(
                     )
                 }
 
-                for (idx in 0 until totalSlots) {
-                    val isDone = idx < completed.size
-                    val isNext = idx == nextIdx && !set.isCompleted
-                    val isLastDone = isDone && idx == completed.lastIndex
+                // Scrollable middle rep pills + "+"
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    for (idx in 0 until totalSlots) {
+                        val isDone = idx < completed.size
+                        val isNext = idx == nextIdx && !set.isCompleted
+                        val isLastDone = isDone && idx == completed.lastIndex
 
-                    val bg = when {
-                        isDone -> EmeraldGreen
-                        isNext -> ClusterCyan
-                        else -> MaterialTheme.colorScheme.surfaceVariant
-                    }
-                    val fg = when {
-                        isDone || isNext -> MaterialTheme.colorScheme.onPrimary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                    val label = when {
-                        isDone -> "✓${completed[idx]}"
-                        isNext -> "+${set.clusterRepsPerMini}"
-                        else -> "${set.clusterRepsPerMini}"
-                    }
+                        val bg = when {
+                            isDone -> EmeraldGreen
+                            isNext -> ClusterCyan
+                            else -> MaterialTheme.colorScheme.surfaceVariant
+                        }
+                        val fg = when {
+                            isDone || isNext -> MaterialTheme.colorScheme.onPrimary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        val label = when {
+                            isDone -> "✓${completed[idx]}"
+                            isNext -> "+${set.clusterRepsPerMini}"
+                            else -> "${set.clusterRepsPerMini}"
+                        }
 
-                    Box(
-                        modifier = Modifier
-                            .height(28.dp)
-                            .clip(RoundedCornerShape(7.dp))
-                            .background(bg)
-                            .clickable {
-                                if (isLastDone) {
-                                    onUndoLastMini()
-                                } else if (!isDone && !set.isCompleted) {
-                                    onCompleteNextMini()
+                        Box(
+                            modifier = Modifier
+                                .height(28.dp)
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(bg)
+                                .clickable {
+                                    if (isLastDone) {
+                                        onUndoLastMini()
+                                    } else if (!isDone && !set.isCompleted) {
+                                        onCompleteNextMini()
+                                    }
                                 }
-                            }
-                            .padding(horizontal = 9.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = fg
-                        )
+                                .padding(horizontal = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = fg
+                            )
+                        }
+                    }
+
+                    if (set.clusterTargetMiniSets < 10) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                                .clickable(onClick = onAddExtraSlot),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "+",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = ClusterCyan
+                            )
+                        }
                     }
                 }
 
-                if (set.clusterTargetMiniSets < 10) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(RoundedCornerShape(7.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-                            .clickable(onClick = onAddExtraSlot),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "+",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = ClusterCyan
-                        )
-                    }
-                }
-
+                // Pinned right: Cluster settings menu chip (always visible)
                 Box(
                     modifier = Modifier
                         .height(28.dp)
@@ -1817,7 +1826,9 @@ private fun ClusterSetStrip(
                         text = "${set.clusterIntraRestSeconds}s • ${set.clusterTargetMiniSets}×${set.clusterRepsPerMini}",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = ClusterCyan
+                        color = ClusterCyan,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
