@@ -564,6 +564,7 @@ class HevyCsvImporter(private val db: IronLogDatabase) {
                     "warmup", "warm-up", "warm_up", "w" -> SetType.WARMUP
                     "dropset", "drop set", "drop_set", "drop", "d" -> SetType.DROP_SET
                     "failure", "f" -> SetType.FAILURE
+                    "cluster", "cluster set", "cluster_set", "c" -> SetType.CLUSTER
                     else -> SetType.NORMAL
                 }
 

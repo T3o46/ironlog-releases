@@ -364,6 +364,11 @@ fun WorkoutDetailScreen(
                                         )
                                         val perSideReps = AnalyticsEngine.effectivePerSideReps(set, ex.exercise)
                                         val details = buildList {
+                                            if (set.setType == SetType.CLUSTER) {
+                                                Formatters.formatClusterSummary(set.clusterReps, set.clusterRestSeconds)?.let {
+                                                    add("Cluster $it")
+                                                }
+                                            }
                                             if (set.rpe != null) add("RPE ${Formatters.formatNumber(set.rpe.toDouble())}")
                                             val e1rm = Formatters.estimateOneRepMax(effectiveLoad, perSideReps)
                                             if (e1rm > 0.0 && set.setType != SetType.WARMUP) {

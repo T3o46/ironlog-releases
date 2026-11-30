@@ -191,4 +191,26 @@ object Formatters {
         if (reps == 1) return weightKg
         return weightKg * (1.0 + reps / 30.0)
     }
+
+    fun parseClusterReps(clusterReps: String?): List<Int> {
+        if (clusterReps.isNullOrBlank()) return emptyList()
+        return clusterReps.split("+")
+            .mapNotNull { it.trim().toIntOrNull()?.takeIf { n -> n > 0 } }
+    }
+
+    fun formatClusterRepsString(completedReps: List<Int>): String? {
+        return completedReps.filter { it > 0 }
+            .takeIf { it.isNotEmpty() }
+            ?.joinToString("+")
+    }
+
+    fun formatClusterSummary(clusterReps: String?, clusterRestSeconds: Int?): String? {
+        val clean = clusterReps?.trim().orEmpty()
+        if (clean.isEmpty()) return null
+        return if (clusterRestSeconds != null && clusterRestSeconds > 0) {
+            "$clean • ${clusterRestSeconds}s intra"
+        } else {
+            clean
+        }
+    }
 }

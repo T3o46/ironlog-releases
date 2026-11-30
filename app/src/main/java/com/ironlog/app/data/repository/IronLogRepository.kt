@@ -51,7 +51,9 @@ data class WorkoutSetDraft(
     val leftReps: Int? = null,
     val rightReps: Int? = null,
     val rpe: Float?,
-    val isCompleted: Boolean
+    val isCompleted: Boolean,
+    val clusterReps: String? = null,
+    val clusterRestSeconds: Int? = null
 )
 
 data class SavedWorkoutSummary(
@@ -510,7 +512,9 @@ class IronLogRepository(private val db: IronLogDatabase) {
                         rightReps = setDraft.rightReps,
                         rpe = setDraft.rpe,
                         isCompleted = true,
-                        isPr = isPr
+                        isPr = isPr,
+                        clusterReps = setDraft.clusterReps,
+                        clusterRestSeconds = setDraft.clusterRestSeconds
                     )
                 }
                 workoutDao.insertWorkoutSets(setEntities)

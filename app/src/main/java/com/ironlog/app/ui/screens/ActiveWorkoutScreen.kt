@@ -1,6 +1,7 @@
 package com.ironlog.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,6 +52,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
@@ -77,6 +79,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,6 +125,7 @@ import com.ironlog.app.ui.components.SetTypePill
 import com.ironlog.app.ui.components.TagChip
 import com.ironlog.app.ui.components.WorkoutAchievementSummaryRow
 import com.ironlog.app.ui.theme.BrandBlue
+import com.ironlog.app.ui.theme.ClusterCyan
 import com.ironlog.app.ui.theme.DropSetPurple
 import com.ironlog.app.ui.theme.EmeraldGreen
 import com.ironlog.app.ui.theme.FailureRed
@@ -153,6 +157,11 @@ fun ActiveWorkoutScreen(
     onUpdateExerciseAsAdmin: (ExerciseEntity) -> Unit = {},
     onSavePinnedExerciseNote: (Long, String, String) -> Unit = { _, _, _ -> },
     onGenerateWarmups: (String) -> Unit = {},
+    onSetupClusterSets: (String, Int, Int, Int, Int, Int) -> Unit = { _, _, _, _, _, _ -> },
+    onCompleteClusterMiniSet: (String, String) -> Unit = { _, _ -> },
+    onUndoClusterMiniSet: (String, String) -> Unit = { _, _ -> },
+    onAddClusterMiniSlot: (String, String) -> Unit = { _, _ -> },
+    onUpdateClusterConfig: (String, String, Int, Int, Int, Boolean) -> Unit = { _, _, _, _, _, _ -> },
     onMinimize: () -> Unit,
     onUpdateTitle: (String) -> Unit,
     onUpdateNotes: (String) -> Unit,
@@ -383,6 +392,15 @@ fun ActiveWorkoutScreen(
                         onOpenPreview = { previewExercise = activeEx.exercise },
                         onEditPinnedNote = { pinNoteTarget = activeEx.exercise },
                         onGenerateWarmups = { onGenerateWarmups(activeEx.localId) },
+                        onSetupClusterSets = { sets, mini, reps, intra, inter ->
+                            onSetupClusterSets(activeEx.localId, sets, mini, reps, intra, inter)
+                        },
+                        onCompleteClusterMiniSet = { setId -> onCompleteClusterMiniSet(activeEx.localId, setId) },
+                        onUndoClusterMiniSet = { setId -> onUndoClusterMiniSet(activeEx.localId, setId) },
+                        onAddClusterMiniSlot = { setId -> onAddClusterMiniSlot(activeEx.localId, setId) },
+                        onUpdateClusterConfig = { setId, target, reps, intra, applyAll ->
+                            onUpdateClusterConfig(activeEx.localId, setId, target, reps, intra, applyAll)
+                        },
                         onMoveUp = { onMoveExercise(activeEx.localId, -1) },
                         onMoveDown = { onMoveExercise(activeEx.localId, 1) },
                         onRemove = { onRemoveExercise(activeEx.localId) },
@@ -1095,6 +1113,11 @@ private fun ActiveExerciseCard(
     onOpenPreview: () -> Unit,
     onEditPinnedNote: () -> Unit,
     onGenerateWarmups: () -> Unit,
+    onSetupClusterSets: (Int, Int, Int, Int, Int) -> Unit,
+    onCompleteClusterMiniSet: (String) -> Unit,
+    onUndoClusterMiniSet: (String) -> Unit,
+    onAddClusterMiniSlot: (String) -> Unit,
+    onUpdateClusterConfig: (String, Int, Int, Int, Boolean) -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onRemove: () -> Unit,
@@ -1112,6 +1135,8 @@ private fun ActiveExerciseCard(
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showRestDialog by remember { mutableStateOf(false) }
+    var showClusterProgramDialog by remember { mutableStateOf(false) }
+    var editingClusterSet by remember { mutableStateOf<ActiveSetUi?>(null) }
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     val isUnilateral = item.exercise.isUnilateral
 
@@ -1239,6 +1264,20 @@ private fun ActiveExerciseCard(
                                     onClick = {
                                         showMenu = false
                                         onGenerateWarmups()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Setup Cluster Sets") },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Default.Repeat,
+                                            contentDescription = null,
+                                            tint = ClusterCyan
+                                        )
+                                    },
+                                    onClick = {
+                                        showMenu = false
+                                        showClusterProgramDialog = true
                                     }
                                 )
                                 DropdownMenuItem(
@@ -1561,6 +1600,16 @@ private fun ActiveExerciseCard(
                     onToggleComplete = { onToggleCompleted(set.localId) },
                     onDelete = { onRemoveSet(set.localId) }
                 )
+                if (set.setType == SetType.CLUSTER) {
+                    ClusterSetStrip(
+                        set = set,
+                        interSetRestSeconds = item.restSeconds,
+                        onCompleteNextMini = { onCompleteClusterMiniSet(set.localId) },
+                        onUndoLastMini = { onUndoClusterMiniSet(set.localId) },
+                        onAddExtraSlot = { onAddClusterMiniSlot(set.localId) },
+                        onOpenConfig = { editingClusterSet = set }
+                    )
+                }
                 val liveBadges = liveBadgesBySetId[set.localId].orEmpty()
                 if (liveBadges.isNotEmpty()) {
                     Row(
@@ -1601,6 +1650,410 @@ private fun ActiveExerciseCard(
                 showRestDialog = false
             }
         )
+    }
+
+    if (showClusterProgramDialog) {
+        ClusterProgramDialog(
+            exerciseName = item.exercise.name,
+            onDismiss = { showClusterProgramDialog = false },
+            onConfirm = { sets, mini, reps, intra, inter ->
+                onSetupClusterSets(sets, mini, reps, intra, inter)
+                showClusterProgramDialog = false
+            }
+        )
+    }
+
+    editingClusterSet?.let { targetSet ->
+        ClusterSetConfigDialog(
+            set = targetSet,
+            onDismiss = { editingClusterSet = null },
+            onConfirm = { target, reps, intra, applyAll ->
+                onUpdateClusterConfig(targetSet.localId, target, reps, intra, applyAll)
+                editingClusterSet = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun ClusterSetStrip(
+    set: ActiveSetUi,
+    interSetRestSeconds: Int,
+    onCompleteNextMini: () -> Unit,
+    onUndoLastMini: () -> Unit,
+    onAddExtraSlot: () -> Unit,
+    onOpenConfig: () -> Unit
+) {
+    val completed = set.clusterCompletedReps
+    val totalSlots = maxOf(set.clusterTargetMiniSets, completed.size)
+    val nextIdx = completed.size
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 38.dp, top = 4.dp),
+        shape = RoundedCornerShape(10.dp),
+        color = ClusterCyan.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, ClusterCyan.copy(alpha = 0.3f))
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                for (idx in 0 until totalSlots) {
+                    val isDone = idx < completed.size
+                    val isNext = idx == nextIdx && !set.isCompleted
+                    val isLastDone = isDone && idx == completed.lastIndex
+
+                    val bg = when {
+                        isDone -> EmeraldGreen
+                        isNext -> ClusterCyan
+                        else -> MaterialTheme.colorScheme.surfaceVariant
+                    }
+                    val fg = when {
+                        isDone || isNext -> MaterialTheme.colorScheme.onPrimary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    val label = when {
+                        isDone -> "✓${completed[idx]}"
+                        isNext -> "+${set.clusterRepsPerMini}"
+                        else -> "${set.clusterRepsPerMini}"
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(bg)
+                            .clickable {
+                                if (isLastDone) {
+                                    onUndoLastMini()
+                                } else if (!isDone && !set.isCompleted) {
+                                    onCompleteNextMini()
+                                }
+                            }
+                            .padding(horizontal = 9.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = fg
+                        )
+                    }
+                }
+
+                if (set.clusterTargetMiniSets < 10) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                            .clickable(onClick = onAddExtraSlot),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "+",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = ClusterCyan
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .height(28.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(ClusterCyan.copy(alpha = 0.16f))
+                        .clickable(onClick = onOpenConfig)
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${set.clusterIntraRestSeconds}s • ${set.clusterTargetMiniSets}×${set.clusterRepsPerMini}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ClusterCyan
+                    )
+                }
+            }
+
+            if (completed.isNotEmpty() && !set.isCompleted) {
+                Text(
+                    text = "${completed.size}/${set.clusterTargetMiniSets} done • Tap ✓ to finish early & start ${Formatters.formatRestSeconds(interSetRestSeconds)} rest",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClusterProgramDialog(
+    exerciseName: String,
+    onDismiss: () -> Unit,
+    onConfirm: (setCount: Int, miniSets: Int, repsPerMini: Int, intraRestSec: Int, interRestSec: Int) -> Unit
+) {
+    var setCount by remember { mutableIntStateOf(4) }
+    var miniSets by remember { mutableIntStateOf(4) }
+    var repsPerMini by remember { mutableIntStateOf(1) }
+    var intraRestSec by remember { mutableIntStateOf(30) }
+    var interRestSec by remember { mutableIntStateOf(240) }
+
+    val patternPreview = List(miniSets) { repsPerMini }.joinToString("+")
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column {
+                Text("Setup Cluster Sets", fontWeight = FontWeight.Bold)
+                Text(
+                    text = exerciseName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ClusterStepperRow(
+                    label = "Cluster Sets",
+                    valueText = setCount.toString(),
+                    onDecrement = { setCount = (setCount - 1).coerceAtLeast(1) },
+                    onIncrement = { setCount = (setCount + 1).coerceAtMost(10) }
+                )
+                ClusterStepperRow(
+                    label = "Mini-Sets per Set",
+                    valueText = miniSets.toString(),
+                    onDecrement = { miniSets = (miniSets - 1).coerceAtLeast(2) },
+                    onIncrement = { miniSets = (miniSets + 1).coerceAtMost(10) }
+                )
+                ClusterStepperRow(
+                    label = "Reps per Mini-Set",
+                    valueText = repsPerMini.toString(),
+                    onDecrement = { repsPerMini = (repsPerMini - 1).coerceAtLeast(1) },
+                    onIncrement = { repsPerMini = (repsPerMini + 1).coerceAtMost(20) }
+                )
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                ClusterStepperRow(
+                    label = "Intra-Set Rest",
+                    valueText = "${intraRestSec}s",
+                    onDecrement = { intraRestSec = (intraRestSec - 5).coerceAtLeast(5) },
+                    onIncrement = { intraRestSec = (intraRestSec + 5).coerceAtMost(180) }
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(15, 20, 30, 45, 60).forEach { sec ->
+                        val selected = intraRestSec == sec
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (selected) ClusterCyan.copy(alpha = 0.22f)
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                )
+                                .clickable { intraRestSec = sec }
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = "${sec}s",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) ClusterCyan else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                ClusterStepperRow(
+                    label = "Rest Between Sets",
+                    valueText = Formatters.formatRestSeconds(interRestSec),
+                    onDecrement = { interRestSec = (interRestSec - 30).coerceAtLeast(30) },
+                    onIncrement = { interRestSec = (interRestSec + 30).coerceAtMost(600) }
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(120, 180, 240, 300).forEach { sec ->
+                        val selected = interRestSec == sec
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (selected) ClusterCyan.copy(alpha = 0.22f)
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                )
+                                .clickable { interRestSec = sec }
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = Formatters.formatRestSeconds(sec),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) ClusterCyan else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = ClusterCyan.copy(alpha = 0.12f)
+                ) {
+                    Text(
+                        text = "$setCount cluster sets • $patternPreview (${intraRestSec}s intra) • ${Formatters.formatRestSeconds(interRestSec)} between sets",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ClusterCyan,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(setCount, miniSets, repsPerMini, intraRestSec, interRestSec) },
+                colors = ButtonDefaults.buttonColors(containerColor = ClusterCyan)
+            ) {
+                Text("Create Sets", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+private fun ClusterSetConfigDialog(
+    set: ActiveSetUi,
+    onDismiss: () -> Unit,
+    onConfirm: (targetMiniSets: Int, repsPerMini: Int, intraRestSec: Int, applyAll: Boolean) -> Unit
+) {
+    var targetMiniSets by remember(set.localId) { mutableIntStateOf(set.clusterTargetMiniSets) }
+    var repsPerMini by remember(set.localId) { mutableIntStateOf(set.clusterRepsPerMini) }
+    var intraRestSec by remember(set.localId) { mutableIntStateOf(set.clusterIntraRestSeconds) }
+    var applyAll by remember { mutableStateOf(true) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Cluster Set Settings", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ClusterStepperRow(
+                    label = "Mini-Sets",
+                    valueText = targetMiniSets.toString(),
+                    onDecrement = { targetMiniSets = (targetMiniSets - 1).coerceAtLeast(2) },
+                    onIncrement = { targetMiniSets = (targetMiniSets + 1).coerceAtMost(10) }
+                )
+                ClusterStepperRow(
+                    label = "Reps per Mini-Set",
+                    valueText = repsPerMini.toString(),
+                    onDecrement = { repsPerMini = (repsPerMini - 1).coerceAtLeast(1) },
+                    onIncrement = { repsPerMini = (repsPerMini + 1).coerceAtMost(20) }
+                )
+                ClusterStepperRow(
+                    label = "Intra-Set Rest",
+                    valueText = "${intraRestSec}s",
+                    onDecrement = { intraRestSec = (intraRestSec - 5).coerceAtLeast(5) },
+                    onIncrement = { intraRestSec = (intraRestSec + 5).coerceAtMost(180) }
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { applyAll = !applyAll }
+                ) {
+                    Checkbox(
+                        checked = applyAll,
+                        onCheckedChange = { applyAll = it }
+                    )
+                    Text(
+                        text = "Apply to all uncompleted cluster sets",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(targetMiniSets, repsPerMini, intraRestSec, applyAll) },
+                colors = ButtonDefaults.buttonColors(containerColor = ClusterCyan)
+            ) {
+                Text("Apply", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+private fun ClusterStepperRow(
+    label: String,
+    valueText: String,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable(onClick = onDecrement),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("−", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.width(46.dp),
+                textAlign = TextAlign.Center
+            )
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable(onClick = onIncrement),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("+", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
 

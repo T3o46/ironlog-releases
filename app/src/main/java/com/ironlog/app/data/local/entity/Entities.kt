@@ -149,7 +149,9 @@ data class WorkoutSetEntity(
     val rightReps: Int? = null,
     val rpe: Float? = null,
     val isCompleted: Boolean = true,
-    val isPr: Boolean = false
+    val isPr: Boolean = false,
+    val clusterReps: String? = null,
+    val clusterRestSeconds: Int? = null
 )
 
 @Entity(tableName = "body_measurements")

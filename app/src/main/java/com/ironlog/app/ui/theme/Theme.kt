@@ -21,6 +21,7 @@ val EmeraldGreenSoft = Color(0xFF3FB950)
 val WarmupAmber = Color(0xFFD29922)
 val DropSetPurple = Color(0xFFA371F7)
 val FailureRed = Color(0xFFF85149)
+val ClusterCyan = Color(0xFF39C5CF)
 val GoldPr = Color(0xFFF0B429)
 
 fun PrAchievementType.accentColor(): Color = when (this) {

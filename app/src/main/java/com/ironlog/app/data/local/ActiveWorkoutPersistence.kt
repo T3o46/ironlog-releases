@@ -15,7 +15,11 @@ data class ActiveSetSnapshot(
     val leftRepsText: String,
     val rightRepsText: String,
     val rpeText: String,
-    val isCompleted: Boolean
+    val isCompleted: Boolean,
+    val clusterTargetMiniSets: Int? = null,
+    val clusterRepsPerMini: Int? = null,
+    val clusterIntraRestSeconds: Int? = null,
+    val clusterCompletedReps: List<Int>? = null
 )
 
 data class ActiveExerciseSnapshot(

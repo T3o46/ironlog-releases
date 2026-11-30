@@ -57,7 +57,11 @@ data class ActiveSetUi(
     val leftRepsText: String = "",
     val rightRepsText: String = "",
     val rpeText: String = "",
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+    val clusterTargetMiniSets: Int = 4,
+    val clusterRepsPerMini: Int = 1,
+    val clusterIntraRestSeconds: Int = 30,
+    val clusterCompletedReps: List<Int> = emptyList()
 )
 
 data class ActiveExerciseUi(
@@ -128,6 +132,10 @@ data class ActiveWorkoutUiState(
                 val weightDisplay = s.weightText.toDoubleOrNull() ?: 0.0
                 val weightKg = Formatters.displayToKg(weightDisplay, unit).coerceAtLeast(0.0)
                 val rpeVal = s.rpeText.toFloatOrNull()?.coerceIn(1f, 10f)
+                val clusterRepsStr = if (s.setType == SetType.CLUSTER) {
+                    Formatters.formatClusterRepsString(s.clusterCompletedReps)
+                } else null
+                val clusterRest = if (s.setType == SetType.CLUSTER) s.clusterIntraRestSeconds else null
                 if (ex.exercise.isUnilateral) {
                     val l = s.leftRepsText.toIntOrNull() ?: 0
                     val r = s.rightRepsText.toIntOrNull() ?: 0
@@ -143,7 +151,9 @@ data class ActiveWorkoutUiState(
                         rightReps = r,
                         rpe = rpeVal,
                         isCompleted = true,
-                        isPr = false
+                        isPr = false,
+                        clusterReps = clusterRepsStr,
+                        clusterRestSeconds = clusterRest
                     )
                 } else {
                     val reps = s.repsText.toIntOrNull() ?: 0
@@ -157,7 +167,9 @@ data class ActiveWorkoutUiState(
                         reps = reps,
                         rpe = rpeVal,
                         isCompleted = true,
-                        isPr = false
+                        isPr = false,
+                        clusterReps = clusterRepsStr,
+                        clusterRestSeconds = clusterRest
                     )
                 }
             }
@@ -355,7 +367,11 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                         leftRepsText = s.leftRepsText,
                         rightRepsText = s.rightRepsText,
                         rpeText = s.rpeText,
-                        isCompleted = s.isCompleted
+                        isCompleted = s.isCompleted,
+                        clusterTargetMiniSets = (s.clusterTargetMiniSets ?: 4).coerceIn(2, 10),
+                        clusterRepsPerMini = (s.clusterRepsPerMini ?: 1).coerceIn(1, 20),
+                        clusterIntraRestSeconds = (s.clusterIntraRestSeconds ?: 30).coerceIn(5, 180),
+                        clusterCompletedReps = s.clusterCompletedReps.orEmpty()
                     )
                 }.ifEmpty { listOf(ActiveSetUi()) }
             )
@@ -445,7 +461,11 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                             leftRepsText = s.leftRepsText,
                             rightRepsText = s.rightRepsText,
                             rpeText = s.rpeText,
-                            isCompleted = s.isCompleted
+                            isCompleted = s.isCompleted,
+                            clusterTargetMiniSets = s.clusterTargetMiniSets,
+                            clusterRepsPerMini = s.clusterRepsPerMini,
+                            clusterIntraRestSeconds = s.clusterIntraRestSeconds,
+                            clusterCompletedReps = s.clusterCompletedReps
                         )
                     }
                 )
@@ -822,6 +842,20 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
         val weightStr = prev.takeIf { it.weightKg > 0.0 }?.let {
             Formatters.formatNumber(Formatters.kgToDisplay(it.weightKg, unit))
         } ?: ""
+        if (prev.setType == SetType.CLUSTER) {
+            val parsedMini = Formatters.parseClusterReps(prev.clusterReps)
+            val targetMini = parsedMini.size.takeIf { it >= 2 }?.coerceIn(2, 10) ?: 4
+            val repsPerMini = parsedMini.firstOrNull()?.coerceIn(1, 20) ?: 1
+            val intraRest = (prev.clusterRestSeconds ?: 30).coerceIn(5, 180)
+            return ActiveSetUi(
+                setType = SetType.CLUSTER,
+                weightText = weightStr,
+                clusterTargetMiniSets = targetMini,
+                clusterRepsPerMini = repsPerMini,
+                clusterIntraRestSeconds = intraRest,
+                clusterCompletedReps = emptyList()
+            )
+        }
         return if (exercise.isUnilateral) {
             val l = prev.leftReps ?: (if (prev.reps > 0) prev.reps / 2 else null)
             val r = prev.rightReps ?: (if (prev.reps > 0) prev.reps / 2 else null)
@@ -1086,21 +1120,91 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
         _statusMessage.value = "Added ${generatedSets.size} warmup sets"
     }
 
+    fun addClusterSets(
+        exerciseLocalId: String,
+        setCount: Int = 4,
+        miniSetsPerSet: Int = 4,
+        repsPerMini: Int = 1,
+        intraRestSeconds: Int = 30,
+        interSetRestSeconds: Int = 240
+    ) {
+        val state = _activeWorkout.value
+        val unit = preferences.value.weightUnit
+        val targetEx = state.exercises.firstOrNull { it.localId == exerciseLocalId } ?: return
+
+        val workingWeightDisplay = targetEx.sets
+            .firstOrNull { it.setType != SetType.WARMUP }
+            ?.weightText
+            ?.toDoubleOrNull()
+            ?.takeIf { it > 0.0 }
+            ?: targetEx.previousSets
+                .filter { it.setType != SetType.WARMUP }
+                .maxOfOrNull { it.weightKg }
+                ?.takeIf { it > 0.0 }
+                ?.let { Formatters.kgToDisplay(it, unit) }
+            ?: 0.0
+
+        val weightStr = if (workingWeightDisplay > 0.0) Formatters.formatNumber(workingWeightDisplay) else ""
+        val count = setCount.coerceIn(1, 10)
+        val mini = miniSetsPerSet.coerceIn(2, 10)
+        val reps = repsPerMini.coerceIn(1, 20)
+        val intra = intraRestSeconds.coerceIn(5, 180)
+        val inter = interSetRestSeconds.coerceIn(15, 600)
+
+        val generated = List(count) {
+            ActiveSetUi(
+                setType = SetType.CLUSTER,
+                weightText = weightStr,
+                clusterTargetMiniSets = mini,
+                clusterRepsPerMini = reps,
+                clusterIntraRestSeconds = intra,
+                clusterCompletedReps = emptyList()
+            )
+        }
+
+        _activeWorkout.update { current ->
+            current.copy(
+                exercises = current.exercises.map { ex ->
+                    if (ex.localId == exerciseLocalId) {
+                        val preserved = ex.sets.filter { it.isCompleted || it.setType == SetType.WARMUP }
+                        ex.copy(
+                            restSeconds = inter,
+                            sets = preserved + generated
+                        )
+                    } else ex
+                }
+            )
+        }
+        schedulePersistDraft()
+        _statusMessage.value = "Added $count cluster sets (${mini}×${reps} • ${intra}s intra • ${Formatters.formatRestSeconds(inter)} rest)"
+    }
+
     fun addSet(exerciseLocalId: String) {
         _activeWorkout.update { state ->
             state.copy(
                 exercises = state.exercises.map { ex ->
                     if (ex.localId == exerciseLocalId) {
                         val last = ex.sets.lastOrNull()
-                        val nextSet = ActiveSetUi(
-                            setType = SetType.NORMAL,
-                            weightText = last?.weightText ?: "",
-                            repsText = last?.repsText ?: "",
-                            leftRepsText = last?.leftRepsText ?: "",
-                            rightRepsText = last?.rightRepsText ?: "",
-                            rpeText = "",
-                            isCompleted = false
-                        )
+                        val nextSet = if (last?.setType == SetType.CLUSTER) {
+                            ActiveSetUi(
+                                setType = SetType.CLUSTER,
+                                weightText = last.weightText,
+                                clusterTargetMiniSets = last.clusterTargetMiniSets,
+                                clusterRepsPerMini = last.clusterRepsPerMini,
+                                clusterIntraRestSeconds = last.clusterIntraRestSeconds,
+                                clusterCompletedReps = emptyList()
+                            )
+                        } else {
+                            ActiveSetUi(
+                                setType = SetType.NORMAL,
+                                weightText = last?.weightText ?: "",
+                                repsText = last?.repsText ?: "",
+                                leftRepsText = last?.leftRepsText ?: "",
+                                rightRepsText = last?.rightRepsText ?: "",
+                                rpeText = "",
+                                isCompleted = false
+                            )
+                        }
                         ex.copy(sets = ex.sets + nextSet)
                     } else ex
                 }
@@ -1124,7 +1228,124 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun cycleSetType(exerciseLocalId: String, setLocalId: String) {
-        updateSet(exerciseLocalId, setLocalId) { it.copy(setType = it.setType.next()) }
+        updateSet(exerciseLocalId, setLocalId) { s ->
+            val nextType = s.setType.next()
+            if (nextType == SetType.CLUSTER) {
+                s.copy(setType = nextType, clusterCompletedReps = emptyList())
+            } else {
+                s.copy(setType = nextType)
+            }
+        }
+    }
+
+    fun completeNextClusterMiniSet(exerciseLocalId: String, setLocalId: String) {
+        var timerToStart: Pair<Int, String>? = null
+
+        _activeWorkout.update { state ->
+            state.copy(
+                exercises = state.exercises.map { ex ->
+                    if (ex.localId == exerciseLocalId) {
+                        val isUni = ex.exercise.isUnilateral
+                        ex.copy(
+                            sets = ex.sets.map { s ->
+                                if (s.localId == setLocalId) {
+                                    val repsToAdd = s.clusterRepsPerMini.coerceAtLeast(1)
+                                    val newCompleted = s.clusterCompletedReps + repsToAdd
+                                    val totalReps = newCompleted.sum()
+                                    val finishedSet = newCompleted.size >= s.clusterTargetMiniSets
+                                    timerToStart = if (finishedSet) {
+                                        ex.restSeconds to "Set Rest • ${ex.exercise.name}"
+                                    } else {
+                                        s.clusterIntraRestSeconds to "Cluster ${newCompleted.size}/${s.clusterTargetMiniSets} • ${ex.exercise.name}"
+                                    }
+                                    s.copy(
+                                        setType = SetType.CLUSTER,
+                                        clusterCompletedReps = newCompleted,
+                                        repsText = if (isUni) s.repsText else totalReps.toString(),
+                                        leftRepsText = if (isUni) totalReps.toString() else s.leftRepsText,
+                                        rightRepsText = if (isUni) totalReps.toString() else s.rightRepsText,
+                                        isCompleted = finishedSet
+                                    )
+                                } else s
+                            }
+                        )
+                    } else ex
+                }
+            )
+        }
+
+        timerToStart?.let { (sec, label) -> startRestTimer(sec, label) }
+        schedulePersistDraft()
+    }
+
+    fun undoLastClusterMiniSet(exerciseLocalId: String, setLocalId: String) {
+        _activeWorkout.update { state ->
+            state.copy(
+                exercises = state.exercises.map { ex ->
+                    if (ex.localId == exerciseLocalId) {
+                        val isUni = ex.exercise.isUnilateral
+                        ex.copy(
+                            sets = ex.sets.map { s ->
+                                if (s.localId == setLocalId && s.clusterCompletedReps.isNotEmpty()) {
+                                    val updated = s.clusterCompletedReps.dropLast(1)
+                                    val totalStr = updated.sum().takeIf { it > 0 }?.toString() ?: ""
+                                    s.copy(
+                                        clusterCompletedReps = updated,
+                                        repsText = if (isUni) s.repsText else totalStr,
+                                        leftRepsText = if (isUni) totalStr else s.leftRepsText,
+                                        rightRepsText = if (isUni) totalStr else s.rightRepsText,
+                                        isCompleted = false
+                                    )
+                                } else s
+                            }
+                        )
+                    } else ex
+                }
+            )
+        }
+        schedulePersistDraft()
+    }
+
+    fun addExtraClusterMiniSlot(exerciseLocalId: String, setLocalId: String) {
+        updateSet(exerciseLocalId, setLocalId) { s ->
+            s.copy(
+                clusterTargetMiniSets = (s.clusterTargetMiniSets + 1).coerceAtMost(10),
+                isCompleted = false
+            )
+        }
+    }
+
+    fun updateClusterConfig(
+        exerciseLocalId: String,
+        setLocalId: String,
+        targetMiniSets: Int,
+        repsPerMini: Int,
+        intraRestSeconds: Int,
+        applyToAllClusterSets: Boolean
+    ) {
+        val safeTarget = targetMiniSets.coerceIn(2, 10)
+        val safeReps = repsPerMini.coerceIn(1, 20)
+        val safeIntra = intraRestSeconds.coerceIn(5, 180)
+        _activeWorkout.update { state ->
+            state.copy(
+                exercises = state.exercises.map { ex ->
+                    if (ex.localId == exerciseLocalId) {
+                        ex.copy(
+                            sets = ex.sets.map { s ->
+                                if (s.localId == setLocalId || (applyToAllClusterSets && s.setType == SetType.CLUSTER && !s.isCompleted)) {
+                                    s.copy(
+                                        clusterTargetMiniSets = safeTarget,
+                                        clusterRepsPerMini = safeReps,
+                                        clusterIntraRestSeconds = safeIntra
+                                    )
+                                } else s
+                            }
+                        )
+                    } else ex
+                }
+            )
+        }
+        schedulePersistDraft()
     }
 
     fun updateSetWeight(exerciseLocalId: String, setLocalId: String, text: String) {
@@ -1159,6 +1380,7 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
             state.copy(
                 exercises = state.exercises.map { ex ->
                     if (ex.localId == exerciseLocalId) {
+                        val isUni = ex.exercise.isUnilateral
                         ex.copy(
                             sets = ex.sets.map { s ->
                                 if (s.localId == setLocalId) {
@@ -1166,7 +1388,34 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                                     if (nowCompleted) {
                                         triggerRestForExercise = ex
                                     }
-                                    s.copy(isCompleted = nowCompleted)
+                                    if (nowCompleted && s.setType == SetType.CLUSTER) {
+                                        val completedList = when {
+                                            s.clusterCompletedReps.isNotEmpty() -> s.clusterCompletedReps
+                                            isUni -> {
+                                                val perSide = maxOf(
+                                                    s.leftRepsText.toIntOrNull() ?: 0,
+                                                    s.rightRepsText.toIntOrNull() ?: 0
+                                                )
+                                                if (perSide > 0) listOf(perSide)
+                                                else List(s.clusterTargetMiniSets) { s.clusterRepsPerMini }
+                                            }
+                                            else -> {
+                                                val typed = s.repsText.toIntOrNull() ?: 0
+                                                if (typed > 0) listOf(typed)
+                                                else List(s.clusterTargetMiniSets) { s.clusterRepsPerMini }
+                                            }
+                                        }
+                                        val totalReps = completedList.sum().toString()
+                                        s.copy(
+                                            clusterCompletedReps = completedList,
+                                            repsText = if (isUni) s.repsText else totalReps,
+                                            leftRepsText = if (isUni && s.leftRepsText.isBlank()) totalReps else s.leftRepsText,
+                                            rightRepsText = if (isUni && s.rightRepsText.isBlank()) totalReps else s.rightRepsText,
+                                            isCompleted = true
+                                        )
+                                    } else {
+                                        s.copy(isCompleted = nowCompleted)
+                                    }
                                 } else s
                             }
                         )
@@ -1176,7 +1425,7 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
         }
 
         triggerRestForExercise?.let { ex ->
-            startRestTimer(ex.restSeconds, ex.exercise.name)
+            startRestTimer(ex.restSeconds, "Set Rest • ${ex.exercise.name}")
         }
         schedulePersistDraft()
     }
@@ -1205,7 +1454,7 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
     // ==================== REST TIMER (FOREGROUND SERVICE + NOTIFICATION) ====================
 
     fun startRestTimer(seconds: Int, label: String = "Rest") {
-        val duration = seconds.coerceIn(10, 600)
+        val duration = seconds.coerceIn(5, 600)
         val prefs = preferences.value
         val endMillis = System.currentTimeMillis() + duration * 1000L
         _activeWorkout.update {
@@ -1285,6 +1534,10 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                     val displayWeight = s.weightText.toDoubleOrNull() ?: 0.0
                     val weightKg = Formatters.displayToKg(displayWeight, unit)
                     val rpe = s.rpeText.toFloatOrNull()?.coerceIn(1f, 10f)
+                    val clusterRepsStr = if (s.setType == SetType.CLUSTER) {
+                        Formatters.formatClusterRepsString(s.clusterCompletedReps)
+                    } else null
+                    val clusterRest = if (s.setType == SetType.CLUSTER) s.clusterIntraRestSeconds else null
                     if (ex.exercise.isUnilateral) {
                         val l = s.leftRepsText.toIntOrNull() ?: 0
                         val r = s.rightRepsText.toIntOrNull() ?: 0
@@ -1295,7 +1548,9 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                             leftReps = l,
                             rightReps = r,
                             rpe = rpe,
-                            isCompleted = s.isCompleted
+                            isCompleted = s.isCompleted,
+                            clusterReps = clusterRepsStr,
+                            clusterRestSeconds = clusterRest
                         )
                     } else {
                         WorkoutSetDraft(
@@ -1305,7 +1560,9 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                             leftReps = null,
                             rightReps = null,
                             rpe = rpe,
-                            isCompleted = s.isCompleted
+                            isCompleted = s.isCompleted,
+                            clusterReps = clusterRepsStr,
+                            clusterRestSeconds = clusterRest
                         )
                     }
                 }

@@ -72,6 +72,7 @@ import com.ironlog.app.ui.components.PrBadge
 import com.ironlog.app.ui.components.SetTypePill
 import com.ironlog.app.ui.components.TagChip
 import com.ironlog.app.ui.theme.BrandBlue
+import com.ironlog.app.ui.theme.ClusterCyan
 import com.ironlog.app.ui.theme.DropSetPurple
 import com.ironlog.app.ui.theme.EmeraldGreen
 import com.ironlog.app.ui.theme.GoldPr
@@ -746,21 +747,33 @@ fun ExerciseDetailScreen(
                                                         setType = set.setType,
                                                         displayIndex = workIdx.coerceAtLeast(1)
                                                     )
-                                                    Text(
-                                                        text = if (set.weightKg > 0.0) {
-                                                            if (exercise.usesBodyweight) {
-                                                                "BW + ${Formatters.formatWeight(set.weightKg, unit)} × $repLabel"
+                                                    Column {
+                                                        Text(
+                                                            text = if (set.weightKg > 0.0) {
+                                                                if (exercise.usesBodyweight) {
+                                                                    "BW + ${Formatters.formatWeight(set.weightKg, unit)} × $repLabel"
+                                                                } else {
+                                                                    "${Formatters.formatWeight(set.weightKg, unit)} × $repLabel"
+                                                                }
+                                                            } else if (exercise.usesBodyweight) {
+                                                                "BW × $repLabel"
                                                             } else {
-                                                                "${Formatters.formatWeight(set.weightKg, unit)} × $repLabel"
+                                                                repLabel
+                                                            },
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            fontWeight = FontWeight.Medium
+                                                        )
+                                                        if (set.setType == SetType.CLUSTER) {
+                                                            Formatters.formatClusterSummary(set.clusterReps, set.clusterRestSeconds)?.let { summary ->
+                                                                Text(
+                                                                    text = summary,
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    color = ClusterCyan,
+                                                                    fontWeight = FontWeight.SemiBold
+                                                                )
                                                             }
-                                                        } else if (exercise.usesBodyweight) {
-                                                            "BW × $repLabel"
-                                                        } else {
-                                                            repLabel
-                                                        },
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        fontWeight = FontWeight.Medium
-                                                    )
+                                                        }
+                                                    }
                                                 }
                                                 val setBadges = achievements.achievementsForSet(set.id)
                                                 if (setBadges.isNotEmpty()) {

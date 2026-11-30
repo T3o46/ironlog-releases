@@ -60,7 +60,8 @@ enum class SetType(val badge: String, val displayName: String) {
     NORMAL("N", "Normal"),
     WARMUP("W", "Warm-up"),
     DROP_SET("D", "Drop Set"),
-    FAILURE("F", "Failure");
+    FAILURE("F", "Failure"),
+    CLUSTER("C", "Cluster");
 
     fun next(): SetType {
         val all = entries

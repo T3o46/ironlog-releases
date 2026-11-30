@@ -58,6 +58,7 @@ object ChartExporter {
             SetType.WARMUP -> "[W] "
             SetType.DROP_SET -> "[D] "
             SetType.FAILURE -> "[F] "
+            SetType.CLUSTER -> "[C] "
             SetType.NORMAL -> ""
         }
         val repsPart = if (exercise.isUnilateral && set.leftReps != null && set.rightReps != null) {
@@ -70,9 +71,13 @@ object ChartExporter {
         } else {
             Formatters.formatWeight(set.weightKg, unit)
         }
+        val clusterPart = if (set.setType == SetType.CLUSTER && !set.clusterReps.isNullOrBlank()) {
+            val restSuffix = set.clusterRestSeconds?.takeIf { it > 0 }?.let { " @${it}s" } ?: ""
+            " (${set.clusterReps}$restSuffix)"
+        } else ""
         val rpePart = set.rpe?.let { " @${Formatters.formatNumber(it)}" } ?: ""
         val prPart = if (set.isPr) " [PR]" else ""
-        return "$prefix$repsPart×$loadPart$rpePart$prPart"
+        return "$prefix$repsPart×$loadPart$clusterPart$rpePart$prPart"
     }
 
     fun escapeCsv(value: String): String {
