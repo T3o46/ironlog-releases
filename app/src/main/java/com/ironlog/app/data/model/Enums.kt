@@ -56,6 +56,16 @@ data class MuscleRank(
     val activationPercent: Int
 )
 
+data class RoutinePlannedSet(
+    val setType: SetType = SetType.NORMAL,
+    val targetWeightKg: Double? = null,
+    val targetReps: String = "8-12",
+    val targetRpe: Float? = null,
+    val clusterMiniSets: Int? = null,
+    val clusterRepsPerMini: Int? = null,
+    val clusterIntraRestSeconds: Int? = null
+)
+
 enum class SetType(val badge: String, val displayName: String) {
     NORMAL("N", "Normal"),
     WARMUP("W", "Warm-up"),

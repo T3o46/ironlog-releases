@@ -24,6 +24,7 @@ import com.ironlog.app.data.model.AppThemeMode
 import com.ironlog.app.data.model.Equipment
 import com.ironlog.app.data.model.MovementAnimationType
 import com.ironlog.app.data.model.MuscleGroup
+import com.ironlog.app.data.model.RoutinePlannedSet
 import com.ironlog.app.data.model.SetType
 import com.ironlog.app.data.model.WeightUnit
 import com.ironlog.app.data.preferences.UserPreferences
@@ -734,10 +735,15 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
 
             val activeExercises = sorted.map { item ->
                 val prevSets = repository.getLastSessionSets(item.exercise.id, gymName)
-                val targetCount = item.routineExercise.targetSets.coerceAtLeast(1)
-                val sets = (0 until targetCount).map { idx ->
-                    val prev = prevSets.getOrNull(idx)
-                    setFromPrevious(prev, item.exercise, unit)
+                val planned = item.routineExercise.plannedSets
+                val sets = if (planned.isNotEmpty()) {
+                    buildActiveSetsFromPlanned(planned, prevSets, item.exercise, unit)
+                } else {
+                    val targetCount = item.routineExercise.targetSets.coerceAtLeast(1)
+                    (0 until targetCount).map { idx ->
+                        val prev = prevSets.getOrNull(idx)
+                        setFromPrevious(prev, item.exercise, unit)
+                    }
                 }
                 val mergedBackups = (item.routineExercise.backupExerciseIds + item.exercise.backupExerciseIds)
                     .filter { it != item.exercise.id }
@@ -830,6 +836,64 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
             }
             _activeWorkout.update { it.copy(exercises = refreshed) }
             persistDraftNow()
+        }
+    }
+
+    private fun buildActiveSetsFromPlanned(
+        plannedSets: List<RoutinePlannedSet>,
+        prevSets: List<WorkoutSetEntity>,
+        exercise: ExerciseEntity,
+        unit: WeightUnit
+    ): List<ActiveSetUi> {
+        val prevWorking = prevSets.filter { it.setType != SetType.WARMUP }
+        var workingIdx = 0
+        return plannedSets.map { planned ->
+            val prevMatch = if (planned.setType == SetType.WARMUP) {
+                null
+            } else {
+                prevWorking.getOrNull(workingIdx++) ?: prevWorking.lastOrNull()
+            }
+            val weightText = planned.targetWeightKg?.takeIf { it > 0.0 }?.let {
+                Formatters.formatNumber(Formatters.kgToDisplay(it, unit))
+            } ?: prevMatch?.takeIf { it.weightKg > 0.0 }?.let {
+                Formatters.formatNumber(Formatters.kgToDisplay(it.weightKg, unit))
+            } ?: ""
+            val rpeText = planned.targetRpe?.let { Formatters.formatNumber(it.toDouble()) } ?: ""
+
+            if (planned.setType == SetType.CLUSTER) {
+                ActiveSetUi(
+                    setType = SetType.CLUSTER,
+                    weightText = weightText,
+                    rpeText = rpeText,
+                    clusterTargetMiniSets = (planned.clusterMiniSets ?: 4).coerceIn(2, 10),
+                    clusterRepsPerMini = (planned.clusterRepsPerMini ?: 1).coerceIn(1, 20),
+                    clusterIntraRestSeconds = (planned.clusterIntraRestSeconds ?: 30).coerceIn(5, 180),
+                    clusterCompletedReps = emptyList()
+                )
+            } else {
+                val firstPlannedRep = Regex("""\d+""").find(planned.targetReps)?.value ?: ""
+                if (exercise.isUnilateral) {
+                    val l = prevMatch?.let { it.leftReps ?: (if (it.reps > 0) it.reps / 2 else null) }
+                        ?.takeIf { it > 0 }?.toString() ?: firstPlannedRep
+                    val r = prevMatch?.let { it.rightReps ?: (if (it.reps > 0) it.reps / 2 else null) }
+                        ?.takeIf { it > 0 }?.toString() ?: firstPlannedRep
+                    ActiveSetUi(
+                        setType = planned.setType,
+                        weightText = weightText,
+                        leftRepsText = l,
+                        rightRepsText = r,
+                        rpeText = rpeText
+                    )
+                } else {
+                    val reps = prevMatch?.takeIf { it.reps > 0 }?.reps?.toString() ?: firstPlannedRep
+                    ActiveSetUi(
+                        setType = planned.setType,
+                        weightText = weightText,
+                        repsText = reps,
+                        rpeText = rpeText
+                    )
+                }
+            }
         }
     }
 
@@ -1613,13 +1677,36 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                             repsList.min() == repsList.max() -> repsList.first().toString()
                             else -> "${repsList.min()}-${repsList.max()}"
                         }
+                        val plannedSets = ex.sets.map { s ->
+                            val weightKg = s.weightText.toDoubleOrNull()?.takeIf { it > 0.0 }?.let {
+                                Formatters.displayToKg(it, unit)
+                            }
+                            val repsStr = if (ex.exercise.isUnilateral) {
+                                val l = s.leftRepsText.toIntOrNull() ?: 0
+                                val r = s.rightRepsText.toIntOrNull() ?: 0
+                                maxOf(l, r).takeIf { it > 0 }?.toString() ?: "8-12"
+                            } else {
+                                s.repsText.ifBlank { "8-12" }
+                            }
+                            val rpeVal = s.rpeText.toFloatOrNull()?.coerceIn(1f, 10f)
+                            RoutinePlannedSet(
+                                setType = s.setType,
+                                targetWeightKg = weightKg,
+                                targetReps = repsStr,
+                                targetRpe = rpeVal,
+                                clusterMiniSets = if (s.setType == SetType.CLUSTER) s.clusterTargetMiniSets else null,
+                                clusterRepsPerMini = if (s.setType == SetType.CLUSTER) s.clusterRepsPerMini else null,
+                                clusterIntraRestSeconds = if (s.setType == SetType.CLUSTER) s.clusterIntraRestSeconds else null
+                            )
+                        }
                         RoutineExerciseDraft(
                             exerciseId = ex.exercise.id,
                             targetSets = targetSets,
                             targetReps = targetReps,
                             restSeconds = ex.restSeconds,
                             notes = ex.notes,
-                            backupExerciseIds = ex.backupExerciseIds
+                            backupExerciseIds = ex.backupExerciseIds,
+                            plannedSets = plannedSets
                         )
                     }
                     repository.saveRoutine(

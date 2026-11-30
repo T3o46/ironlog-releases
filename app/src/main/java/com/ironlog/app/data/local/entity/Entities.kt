@@ -10,6 +10,7 @@ import com.ironlog.app.data.model.Equipment
 import com.ironlog.app.data.model.MovementAnimationType
 import com.ironlog.app.data.model.MuscleGroup
 import com.ironlog.app.data.model.MuscleRank
+import com.ironlog.app.data.model.RoutinePlannedSet
 import com.ironlog.app.data.model.SetType
 
 @Entity(tableName = "exercises")
@@ -78,7 +79,8 @@ data class RoutineExerciseEntity(
     val targetReps: String = "8-12",
     val restSeconds: Int = 90,
     val notes: String = "",
-    val backupExerciseIds: List<Long> = emptyList()
+    val backupExerciseIds: List<Long> = emptyList(),
+    val plannedSets: List<RoutinePlannedSet> = emptyList()
 )
 
 @Entity(tableName = "workouts")

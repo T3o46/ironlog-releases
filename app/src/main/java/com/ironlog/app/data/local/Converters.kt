@@ -1,13 +1,19 @@
 package com.ironlog.app.data.local
 
 import androidx.room.TypeConverter
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.ironlog.app.data.model.Equipment
 import com.ironlog.app.data.model.MovementAnimationType
 import com.ironlog.app.data.model.MuscleGroup
 import com.ironlog.app.data.model.MuscleRank
+import com.ironlog.app.data.model.RoutinePlannedSet
 import com.ironlog.app.data.model.SetType
 
 class Converters {
+
+    private val gson = Gson()
+    private val plannedSetListType = object : TypeToken<List<RoutinePlannedSet>>() {}.type
 
     @TypeConverter
     fun fromMuscleGroup(value: MuscleGroup?): String? = value?.name
@@ -67,5 +73,23 @@ class Converters {
     fun toLongList(raw: String?): List<Long> {
         if (raw.isNullOrBlank()) return emptyList()
         return raw.split(",").mapNotNull { it.trim().toLongOrNull() }.distinct()
+    }
+
+    @TypeConverter
+    fun fromRoutinePlannedSets(value: List<RoutinePlannedSet>): String {
+        if (value.isEmpty()) return ""
+        return gson.toJson(value)
+    }
+
+    @TypeConverter
+    fun toRoutinePlannedSets(raw: String?): List<RoutinePlannedSet> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            val parsed: List<RoutinePlannedSet> = gson.fromJson(raw, plannedSetListType) ?: emptyList()
+            parsed.map { item ->
+                @Suppress("USELESS_ELVIS")
+                item.copy(setType = item.setType ?: SetType.NORMAL)
+            }
+        }.getOrDefault(emptyList())
     }
 }

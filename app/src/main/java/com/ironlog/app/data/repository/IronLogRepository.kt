@@ -18,6 +18,7 @@ import com.ironlog.app.data.model.Equipment
 import com.ironlog.app.data.model.MovementAnimationType
 import com.ironlog.app.data.model.MuscleGroup
 import com.ironlog.app.data.model.MuscleRank
+import com.ironlog.app.data.model.RoutinePlannedSet
 import com.ironlog.app.data.model.SetType
 import com.ironlog.app.data.model.WeightUnit
 import com.ironlog.app.domain.PrAchievementType
@@ -34,7 +35,8 @@ data class RoutineExerciseDraft(
     val targetReps: String,
     val restSeconds: Int,
     val notes: String = "",
-    val backupExerciseIds: List<Long> = emptyList()
+    val backupExerciseIds: List<Long> = emptyList(),
+    val plannedSets: List<RoutinePlannedSet> = emptyList()
 )
 
 data class WorkoutExerciseDraft(
@@ -303,7 +305,8 @@ class IronLogRepository(private val db: IronLogDatabase) {
                     targetReps = draft.targetReps.ifBlank { "8-12" },
                     restSeconds = draft.restSeconds.coerceIn(15, 600),
                     notes = draft.notes,
-                    backupExerciseIds = draft.backupExerciseIds.filter { it != draft.exerciseId }.distinct()
+                    backupExerciseIds = draft.backupExerciseIds.filter { it != draft.exerciseId }.distinct(),
+                    plannedSets = draft.plannedSets
                 )
             }
             if (entities.isNotEmpty()) {
@@ -327,7 +330,8 @@ class IronLogRepository(private val db: IronLogDatabase) {
                     targetReps = it.routineExercise.targetReps,
                     restSeconds = it.routineExercise.restSeconds,
                     notes = it.routineExercise.notes,
-                    backupExerciseIds = it.routineExercise.backupExerciseIds
+                    backupExerciseIds = it.routineExercise.backupExerciseIds,
+                    plannedSets = it.routineExercise.plannedSets
                 )
             }
         )
@@ -350,12 +354,26 @@ class IronLogRepository(private val db: IronLogDatabase) {
                 val setCount = workingSets.size.coerceAtLeast(ex.sets.size).coerceAtLeast(1)
                 val avgReps = workingSets.map { it.reps }.filter { it > 0 }.average()
                 val repStr = if (avgReps.isNaN()) "8-12" else avgReps.toInt().toString()
+                val sourceSets = ex.sets.filter { it.isCompleted }.ifEmpty { ex.sets }
+                val plannedSets = sourceSets.sortedBy { it.setIndex }.map { s ->
+                    val parsedCluster = if (s.setType == SetType.CLUSTER) Formatters.parseClusterReps(s.clusterReps) else emptyList()
+                    RoutinePlannedSet(
+                        setType = s.setType,
+                        targetWeightKg = s.weightKg.takeIf { it > 0.0 },
+                        targetReps = s.reps.takeIf { it > 0 }?.toString() ?: "8-12",
+                        targetRpe = s.rpe,
+                        clusterMiniSets = if (s.setType == SetType.CLUSTER) parsedCluster.size.takeIf { it >= 2 } ?: 4 else null,
+                        clusterRepsPerMini = if (s.setType == SetType.CLUSTER) parsedCluster.firstOrNull() ?: 1 else null,
+                        clusterIntraRestSeconds = if (s.setType == SetType.CLUSTER) s.clusterRestSeconds ?: 30 else null
+                    )
+                }
                 RoutineExerciseDraft(
                     exerciseId = ex.workoutExercise.exerciseId,
                     targetSets = setCount,
                     targetReps = repStr,
                     restSeconds = ex.workoutExercise.restSeconds,
-                    notes = ex.workoutExercise.notes
+                    notes = ex.workoutExercise.notes,
+                    plannedSets = plannedSets
                 )
             }
         )

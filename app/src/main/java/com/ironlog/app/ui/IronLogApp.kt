@@ -269,6 +269,7 @@ fun IronLogApp(viewModel: IronLogViewModel) {
                             existingRoutine = existing,
                             allExercises = exercises,
                             recentExerciseUsage = recentExerciseUsage,
+                            unit = preferences.weightUnit,
                             onBack = { navController.popBackStack() },
                             onSave = { id, name, desc, items ->
                                 viewModel.saveRoutine(id, name, desc, items) {

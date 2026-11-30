@@ -29,7 +29,7 @@ import com.ironlog.app.data.local.entity.WorkoutSetEntity
         WorkoutSetEntity::class,
         BodyMeasurementEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -82,6 +82,12 @@ abstract class IronLogDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE routine_exercises ADD COLUMN plannedSets TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getInstance(context: Context): IronLogDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -89,7 +95,7 @@ abstract class IronLogDatabase : RoomDatabase() {
                     IronLogDatabase::class.java,
                     "ironlog_database.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .fallbackToDestructiveMigration()
                     .build()
                     .also { INSTANCE = it }

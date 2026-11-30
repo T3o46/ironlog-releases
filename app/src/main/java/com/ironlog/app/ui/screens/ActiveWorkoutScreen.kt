@@ -1799,7 +1799,7 @@ private fun ClusterSetStrip(
 }
 
 @Composable
-private fun ClusterProgramDialog(
+internal fun ClusterProgramDialog(
     exerciseName: String,
     onDismiss: () -> Unit,
     onConfirm: (setCount: Int, miniSets: Int, repsPerMini: Int, intraRestSec: Int, interRestSec: Int) -> Unit
@@ -2006,7 +2006,7 @@ private fun ClusterSetConfigDialog(
 }
 
 @Composable
-private fun ClusterStepperRow(
+internal fun ClusterStepperRow(
     label: String,
     valueText: String,
     onDecrement: () -> Unit,
@@ -2176,7 +2176,7 @@ private fun ActiveSetRow(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CompactNumberField(
+internal fun CompactNumberField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
