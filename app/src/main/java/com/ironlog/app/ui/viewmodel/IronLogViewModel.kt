@@ -126,7 +126,7 @@ data class ActiveWorkoutUiState(
     fun toLiveWorkoutWithDetails(unit: WeightUnit, fallbackBodyweightKg: Double): WorkoutWithDetails? {
         if (!isActive) return null
         val effectiveBw = bodyweightKg.takeIf { it > 0.0 } ?: fallbackBodyweightKg
-        val now = System.currentTimeMillis()
+        val liveTimestamp = startTimeMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
         val liveExercises = exercises.mapIndexedNotNull { exIdx, ex ->
             val weId = -(exIdx + 1L)
             val completedSets = ex.sets.filter { it.isCompleted }.mapIndexedNotNull { sIdx, s ->
@@ -194,8 +194,8 @@ data class ActiveWorkoutUiState(
                 id = AnalyticsEngine.LIVE_WORKOUT_ID,
                 title = title.ifBlank { "Current Workout" },
                 routineId = routineId,
-                startTimeMillis = now,
-                endTimeMillis = now,
+                startTimeMillis = liveTimestamp,
+                endTimeMillis = liveTimestamp,
                 notes = notes,
                 gymName = gymName.trim(),
                 bodyweightKg = effectiveBw

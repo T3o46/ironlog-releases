@@ -209,7 +209,18 @@ fun ActiveWorkoutScreen(
 
     val exercisesById = remember(allExercises) { allExercises.associateBy { it.id } }
     val workoutBwKg = state.bodyweightKg.takeIf { it > 0.0 } ?: userBodyweightKg
-    val workoutsWithLive = remember(workouts, state, unit, workoutBwKg) {
+    val workoutsWithLive = remember(
+        workouts,
+        state.isActive,
+        state.title,
+        state.gymName,
+        state.notes,
+        state.routineId,
+        state.startTimeMillis,
+        state.exercises,
+        unit,
+        workoutBwKg
+    ) {
         val live = state.toLiveWorkoutWithDetails(unit, workoutBwKg)
         if (live != null) listOf(live) + workouts else workouts
     }

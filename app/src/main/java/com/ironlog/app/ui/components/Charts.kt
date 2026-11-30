@@ -379,7 +379,9 @@ fun LineTrendChart(
                 )
             }
         } else {
-            var selectedIndex by remember(filteredPoints) { mutableStateOf<Int?>(null) }
+            var selectedIndex by remember(chartTitle, chartSubtitle, selectedRange, customStartDate, customEndDate, filteredPoints.size) {
+                mutableStateOf<Int?>(null)
+            }
             var canvasSize by remember { mutableStateOf(IntSize.Zero) }
 
             val maxVal = filteredPoints.maxOf { it.value }.coerceAtLeast(1f)
@@ -561,13 +563,13 @@ fun LineTrendChart(
                     .fillMaxWidth()
                     .height(height)
                     .onSizeChanged { canvasSize = it }
-                    .pointerInput(filteredPoints) {
+                    .pointerInput(filteredPoints.size, chartTitle, selectedRange, customStartDate, customEndDate) {
                         detectTapGestures { offset ->
                             val idx = nearestIndexForX(offset.x)
                             selectedIndex = if (selectedIndex == idx) null else idx
                         }
                     }
-                    .pointerInput(filteredPoints) {
+                    .pointerInput(filteredPoints.size, chartTitle, selectedRange, customStartDate, customEndDate) {
                         detectHorizontalDragGestures(
                             onDragStart = { offset ->
                                 selectedIndex = nearestIndexForX(offset.x)
