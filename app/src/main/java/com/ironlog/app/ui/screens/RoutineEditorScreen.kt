@@ -596,17 +596,82 @@ fun RoutineEditorScreen(
                                     border = BorderStroke(1.dp, ClusterCyan.copy(alpha = 0.3f))
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        val pattern = List(set.clusterMiniSets) { set.clusterRepsPerMini }.joinToString("+")
-                                        Text(
-                                            text = "Cluster: $pattern • ${set.clusterIntraRestSeconds}s intra",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = ClusterCyan
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            val canDec = set.clusterMiniSets > 2
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(26.dp)
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .background(
+                                                        MaterialTheme.colorScheme.surfaceVariant.copy(
+                                                            alpha = if (canDec) 0.75f else 0.35f
+                                                        )
+                                                    )
+                                                    .then(
+                                                        if (canDec) Modifier.clickable {
+                                                            val newMini = (set.clusterMiniSets - 1).coerceAtLeast(2)
+                                                            updateThisSet {
+                                                                it.copy(
+                                                                    clusterMiniSets = newMini,
+                                                                    repsText = (newMini * it.clusterRepsPerMini).toString()
+                                                                )
+                                                            }
+                                                        } else Modifier
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "−",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (canDec) ClusterCyan else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                                                )
+                                            }
+                                            val pattern = List(set.clusterMiniSets) { set.clusterRepsPerMini }.joinToString("+")
+                                            Text(
+                                                text = "Cluster: $pattern • ${set.clusterIntraRestSeconds}s intra",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = ClusterCyan
+                                            )
+                                            val canInc = set.clusterMiniSets < 10
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(26.dp)
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .background(
+                                                        MaterialTheme.colorScheme.surfaceVariant.copy(
+                                                            alpha = if (canInc) 0.75f else 0.35f
+                                                        )
+                                                    )
+                                                    .then(
+                                                        if (canInc) Modifier.clickable {
+                                                            val newMini = (set.clusterMiniSets + 1).coerceAtMost(10)
+                                                            updateThisSet {
+                                                                it.copy(
+                                                                    clusterMiniSets = newMini,
+                                                                    repsText = (newMini * it.clusterRepsPerMini).toString()
+                                                                )
+                                                            }
+                                                        } else Modifier
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "+",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (canInc) ClusterCyan else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                                                )
+                                            }
+                                        }
                                         Text(
                                             text = "Edit",
                                             style = MaterialTheme.typography.labelSmall,

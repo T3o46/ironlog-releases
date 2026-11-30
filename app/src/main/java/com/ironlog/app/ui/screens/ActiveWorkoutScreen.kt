@@ -161,6 +161,7 @@ fun ActiveWorkoutScreen(
     onCompleteClusterMiniSet: (String, String) -> Unit = { _, _ -> },
     onUndoClusterMiniSet: (String, String) -> Unit = { _, _ -> },
     onAddClusterMiniSlot: (String, String) -> Unit = { _, _ -> },
+    onRemoveClusterMiniSlot: (String, String) -> Unit = { _, _ -> },
     onUpdateClusterConfig: (String, String, Int, Int, Int, Boolean) -> Unit = { _, _, _, _, _, _ -> },
     onMinimize: () -> Unit,
     onUpdateTitle: (String) -> Unit,
@@ -398,6 +399,7 @@ fun ActiveWorkoutScreen(
                         onCompleteClusterMiniSet = { setId -> onCompleteClusterMiniSet(activeEx.localId, setId) },
                         onUndoClusterMiniSet = { setId -> onUndoClusterMiniSet(activeEx.localId, setId) },
                         onAddClusterMiniSlot = { setId -> onAddClusterMiniSlot(activeEx.localId, setId) },
+                        onRemoveClusterMiniSlot = { setId -> onRemoveClusterMiniSlot(activeEx.localId, setId) },
                         onUpdateClusterConfig = { setId, target, reps, intra, applyAll ->
                             onUpdateClusterConfig(activeEx.localId, setId, target, reps, intra, applyAll)
                         },
@@ -1117,6 +1119,7 @@ private fun ActiveExerciseCard(
     onCompleteClusterMiniSet: (String) -> Unit,
     onUndoClusterMiniSet: (String) -> Unit,
     onAddClusterMiniSlot: (String) -> Unit,
+    onRemoveClusterMiniSlot: (String) -> Unit,
     onUpdateClusterConfig: (String, Int, Int, Int, Boolean) -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -1607,6 +1610,7 @@ private fun ActiveExerciseCard(
                         onCompleteNextMini = { onCompleteClusterMiniSet(set.localId) },
                         onUndoLastMini = { onUndoClusterMiniSet(set.localId) },
                         onAddExtraSlot = { onAddClusterMiniSlot(set.localId) },
+                        onRemoveSlot = { onRemoveClusterMiniSlot(set.localId) },
                         onOpenConfig = { editingClusterSet = set }
                     )
                 }
@@ -1682,11 +1686,13 @@ private fun ClusterSetStrip(
     onCompleteNextMini: () -> Unit,
     onUndoLastMini: () -> Unit,
     onAddExtraSlot: () -> Unit,
+    onRemoveSlot: () -> Unit,
     onOpenConfig: () -> Unit
 ) {
     val completed = set.clusterCompletedReps
     val totalSlots = maxOf(set.clusterTargetMiniSets, completed.size)
     val nextIdx = completed.size
+    val canRemove = set.clusterTargetMiniSets > maxOf(2, completed.size)
 
     Surface(
         modifier = Modifier
@@ -1707,6 +1713,26 @@ private fun ClusterSetStrip(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(
+                            MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = if (canRemove) 0.7f else 0.35f
+                            )
+                        )
+                        .then(if (canRemove) Modifier.clickable(onClick = onRemoveSlot) else Modifier),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "−",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (canRemove) ClusterCyan else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                    )
+                }
+
                 for (idx in 0 until totalSlots) {
                     val isDone = idx < completed.size
                     val isNext = idx == nextIdx && !set.isCompleted

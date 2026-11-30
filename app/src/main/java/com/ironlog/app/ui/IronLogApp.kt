@@ -347,6 +347,7 @@ fun IronLogApp(viewModel: IronLogViewModel) {
                     onCompleteClusterMiniSet = viewModel::completeNextClusterMiniSet,
                     onUndoClusterMiniSet = viewModel::undoLastClusterMiniSet,
                     onAddClusterMiniSlot = viewModel::addExtraClusterMiniSlot,
+                    onRemoveClusterMiniSlot = viewModel::removeClusterMiniSlot,
                     onUpdateClusterConfig = viewModel::updateClusterConfig,
                     onMinimize = viewModel::minimizeWorkout,
                     onUpdateTitle = viewModel::updateWorkoutTitle,

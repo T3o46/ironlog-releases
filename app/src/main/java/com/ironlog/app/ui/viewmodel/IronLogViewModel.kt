@@ -1379,6 +1379,39 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun removeClusterMiniSlot(exerciseLocalId: String, setLocalId: String) {
+        var timerToStart: Pair<Int, String>? = null
+        _activeWorkout.update { state ->
+            state.copy(
+                exercises = state.exercises.map { ex ->
+                    if (ex.localId == exerciseLocalId) {
+                        ex.copy(
+                            sets = ex.sets.map { s ->
+                                if (s.localId == setLocalId) {
+                                    val minAllowed = maxOf(2, s.clusterCompletedReps.size)
+                                    val newTarget = (s.clusterTargetMiniSets - 1).coerceAtLeast(minAllowed)
+                                    val nowFinished = !s.isCompleted &&
+                                        s.clusterCompletedReps.isNotEmpty() &&
+                                        s.clusterCompletedReps.size >= newTarget &&
+                                        newTarget < s.clusterTargetMiniSets
+                                    if (nowFinished) {
+                                        timerToStart = ex.restSeconds to "Set Rest • ${ex.exercise.name}"
+                                    }
+                                    s.copy(
+                                        clusterTargetMiniSets = newTarget,
+                                        isCompleted = if (nowFinished) true else s.isCompleted
+                                    )
+                                } else s
+                            }
+                        )
+                    } else ex
+                }
+            )
+        }
+        timerToStart?.let { (sec, label) -> startRestTimer(sec, label) }
+        schedulePersistDraft()
+    }
+
     fun updateClusterConfig(
         exerciseLocalId: String,
         setLocalId: String,
