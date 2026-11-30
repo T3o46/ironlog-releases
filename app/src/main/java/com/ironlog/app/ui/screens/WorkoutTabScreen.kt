@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Sync
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ironlog.app.data.local.entity.RoutineWithExercises
 import com.ironlog.app.ui.components.EmptyStateView
+import com.ironlog.app.ui.components.LogActivityDialog
 
 @Composable
 fun WorkoutTabScreen(
@@ -60,9 +62,11 @@ fun WorkoutTabScreen(
     onStartRoutine: (Long) -> Unit,
     onDuplicateRoutine: (Long) -> Unit,
     onDeleteRoutine: (Long) -> Unit,
-    onSyncRoutinesFromHistory: () -> Unit
+    onSyncRoutinesFromHistory: () -> Unit,
+    onLogActivity: (title: String, description: String, dateMillis: Long) -> Unit = { _, _, _ -> }
 ) {
     var routineToDelete by remember { mutableStateOf<RoutineWithExercises?>(null) }
+    var showLogActivityDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -101,6 +105,22 @@ fun WorkoutTabScreen(
                     text = if (hasActiveWorkout) "Resume Active Workout" else "Start Empty Workout",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            FilledTonalButton(
+                onClick = { showLogActivityDialog = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Icon(Icons.Default.EventNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "Log Other Activity (Climbing, Sport...)",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
@@ -182,6 +202,16 @@ fun WorkoutTabScreen(
                 TextButton(onClick = { routineToDelete = null }) {
                     Text("Cancel")
                 }
+            }
+        )
+    }
+
+    if (showLogActivityDialog) {
+        LogActivityDialog(
+            onDismiss = { showLogActivityDialog = false },
+            onSave = { title, desc, dateMillis ->
+                showLogActivityDialog = false
+                onLogActivity(title, desc, dateMillis)
             }
         )
     }

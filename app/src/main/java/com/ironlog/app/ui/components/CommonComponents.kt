@@ -1,5 +1,6 @@
 package com.ironlog.app.ui.components
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -29,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -42,6 +44,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -1447,4 +1450,104 @@ private fun WheelColumn(
             }
         }
     }
+}
+
+@Composable
+fun LogActivityDialog(
+    onDismiss: () -> Unit,
+    onSave: (title: String, description: String, dateMillis: Long) -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var title by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var selectedDate by remember { mutableStateOf(java.time.LocalDate.now()) }
+    val dateFmt = remember { java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d, yyyy") }
+    val suggestions = remember { listOf("Climbing", "Running", "Cycling", "Swimming", "Hiking", "Sports") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Log Other Activity", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Activity Title") },
+                    placeholder = { Text("e.g., Climbing") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    suggestions.forEach { suggestion ->
+                        FilterChip(
+                            selected = title.equals(suggestion, ignoreCase = true),
+                            onClick = { title = suggestion },
+                            label = { Text(suggestion) }
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Short Description") },
+                    placeholder = { Text("e.g., 2hrs at the climbing center") },
+                    maxLines = 3,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedButton(
+                    onClick = {
+                        DatePickerDialog(
+                            context,
+                            { _, y, m, d -> selectedDate = java.time.LocalDate.of(y, m + 1, d) },
+                            selectedDate.year,
+                            selectedDate.monthValue - 1,
+                            selectedDate.dayOfMonth
+                        ).show()
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    val dateLabel = if (selectedDate == java.time.LocalDate.now()) {
+                        "Today (${selectedDate.format(dateFmt)})"
+                    } else {
+                        selectedDate.format(dateFmt)
+                    }
+                    Text(dateLabel)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = title.isNotBlank(),
+                onClick = {
+                    val millis = if (selectedDate == java.time.LocalDate.now()) {
+                        System.currentTimeMillis()
+                    } else {
+                        selectedDate.atTime(12, 0)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .toInstant()
+                            .toEpochMilli()
+                    }
+                    onSave(title, description, millis)
+                }
+            ) {
+                Text("Save Activity", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
 }

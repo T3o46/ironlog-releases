@@ -550,6 +550,27 @@ class IronLogRepository(private val db: IronLogDatabase) {
         }
     }
 
+    suspend fun saveActivityLog(
+        title: String,
+        description: String,
+        dateMillis: Long = System.currentTimeMillis()
+    ): Long {
+        return workoutDao.insertWorkout(
+            WorkoutEntity(
+                title = title.trim().ifBlank { "Activity" },
+                routineId = null,
+                startTimeMillis = dateMillis,
+                endTimeMillis = dateMillis,
+                notes = description.trim(),
+                gymName = "",
+                bodyweightKg = null,
+                totalVolumeKg = 0.0,
+                totalSets = 0,
+                prCount = 0
+            )
+        )
+    }
+
     suspend fun updateWorkoutMeta(
         workoutId: Long,
         title: String,

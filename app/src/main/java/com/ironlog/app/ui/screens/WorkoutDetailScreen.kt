@@ -60,6 +60,7 @@ import com.ironlog.app.ui.components.PrBadge
 import com.ironlog.app.ui.components.SetTypePill
 import com.ironlog.app.ui.components.TagChip
 import com.ironlog.app.ui.components.WorkoutAchievementSummaryRow
+import com.ironlog.app.ui.theme.ClusterCyan
 import com.ironlog.app.ui.theme.EmeraldGreen
 import com.ironlog.app.ui.theme.GoldPr
 import com.ironlog.app.util.Formatters
@@ -153,14 +154,16 @@ fun WorkoutDetailScreen(
                                     showEditDialog = true
                                 }
                             )
-                            DropdownMenuItem(
-                                text = { Text("Save as Routine") },
-                                leadingIcon = { Icon(Icons.Default.BookmarkAdd, contentDescription = null) },
-                                onClick = {
-                                    menuExpanded = false
-                                    showSaveRoutineDialog = true
-                                }
-                            )
+                            if (!AnalyticsEngine.isActivityLog(detail)) {
+                                DropdownMenuItem(
+                                    text = { Text("Save as Routine") },
+                                    leadingIcon = { Icon(Icons.Default.BookmarkAdd, contentDescription = null) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showSaveRoutineDialog = true
+                                    }
+                                )
+                            }
                             DropdownMenuItem(
                                 text = { Text("Delete Workout", color = MaterialTheme.colorScheme.error) },
                                 leadingIcon = {
@@ -199,6 +202,9 @@ fun WorkoutDetailScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (AnalyticsEngine.isActivityLog(detail)) {
+                            TagChip(text = "Activity", color = ClusterCyan)
+                        }
                         if (workout.gymName.isNotBlank()) {
                             GymBadge(gymName = workout.gymName)
                         }
@@ -211,65 +217,80 @@ fun WorkoutDetailScreen(
                     }
                 }
                 if (workout.notes.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = workout.notes,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Spacer(Modifier.height(8.dp))
+                    if (AnalyticsEngine.isActivityLog(detail)) {
+                        Card(
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Text(
+                                text = workout.notes,
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = workout.notes,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    MetricCard(
-                        label = "Duration",
-                        value = Formatters.formatDurationMillis(duration),
-                        modifier = Modifier.weight(1f)
-                    )
-                    MetricCard(
-                        label = "Volume",
-                        value = Formatters.formatVolume(workout.totalVolumeKg, unit),
-                        accentColor = EmeraldGreen,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    MetricCard(
-                        label = "Total Sets",
-                        value = workout.totalSets.toString(),
-                        modifier = Modifier.weight(1f)
-                    )
-                    MetricCard(
-                        label = "Records",
-                        value = "$totalAchievements PR",
-                        accentColor = GoldPr,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (workoutCounts.isNotEmpty()) {
+            if (!AnalyticsEngine.isActivityLog(detail)) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        MetricCard(
+                            label = "Duration",
+                            value = Formatters.formatDurationMillis(duration),
+                            modifier = Modifier.weight(1f)
+                        )
+                        MetricCard(
+                            label = "Volume",
+                            value = Formatters.formatVolume(workout.totalVolumeKg, unit),
+                            accentColor = EmeraldGreen,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
-                    WorkoutAchievementSummaryRow(workoutCounts)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        MetricCard(
+                            label = "Total Sets",
+                            value = workout.totalSets.toString(),
+                            modifier = Modifier.weight(1f)
+                        )
+                        MetricCard(
+                            label = "Records",
+                            value = "$totalAchievements PR",
+                            accentColor = GoldPr,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    if (workoutCounts.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        WorkoutAchievementSummaryRow(workoutCounts)
+                    }
                 }
-            }
 
-            item {
-                Button(
-                    onClick = { onStartAgain(workout.id) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Repeat This Workout", fontWeight = FontWeight.SemiBold)
+                item {
+                    Button(
+                        onClick = { onStartAgain(workout.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Repeat This Workout", fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
 

@@ -115,6 +115,11 @@ object AnalyticsEngine {
 
     private val weekLabelFmt = DateTimeFormatter.ofPattern("M/d", Locale.US)
 
+    fun isActivityLog(workout: WorkoutWithDetails): Boolean =
+        workout.exercises.isEmpty() &&
+            workout.workout.totalSets == 0 &&
+            workout.workout.totalVolumeKg <= 0.0
+
     fun availableGyms(
         workouts: List<WorkoutWithDetails>,
         savedGyms: Collection<String> = emptyList()
@@ -279,6 +284,7 @@ object AnalyticsEngine {
         val canonicalByLower = linkedMapOf<String, String>()
 
         for (w in workouts) {
+            if (isActivityLog(w)) continue
             val label = resolveRoutineLabel(w, routineNameById)
             if (label.isEmpty()) continue
             val lower = label.lowercase(Locale.getDefault())
@@ -302,7 +308,7 @@ object AnalyticsEngine {
         val target = routineName?.trim().orEmpty()
         return workouts
             .filter { w ->
-                if (target.isEmpty()) true
+                !isActivityLog(w) && if (target.isEmpty()) true
                 else {
                     val resolved = resolveRoutineLabel(w, routineNameById)
                     resolved.equals(target, ignoreCase = true) ||

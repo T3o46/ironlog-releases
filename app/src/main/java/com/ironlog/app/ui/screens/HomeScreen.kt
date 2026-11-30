@@ -19,12 +19,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,9 +51,11 @@ import com.ironlog.app.domain.PrAchievementType
 import com.ironlog.app.ui.components.EmptyStateView
 import com.ironlog.app.ui.components.GymBadge
 import com.ironlog.app.ui.components.GymFilterBar
+import com.ironlog.app.ui.components.LogActivityDialog
 import com.ironlog.app.ui.components.PrBadge
 import com.ironlog.app.ui.components.TagChip
 import com.ironlog.app.ui.components.WorkoutAchievementSummaryRow
+import com.ironlog.app.ui.theme.ClusterCyan
 import com.ironlog.app.ui.theme.GoldPr
 import com.ironlog.app.ui.theme.WarmupAmber
 import com.ironlog.app.util.Formatters
@@ -65,10 +69,12 @@ fun HomeScreen(
     hasActiveWorkout: Boolean,
     onStartEmptyWorkout: () -> Unit,
     onStartRoutine: (Long) -> Unit,
+    onLogActivity: (title: String, description: String, dateMillis: Long) -> Unit = { _, _, _ -> },
     onWorkoutClick: (Long) -> Unit,
     onResumeActiveWorkout: () -> Unit
 ) {
     var selectedGym by remember { mutableStateOf<String?>(null) }
+    var showLogActivityDialog by remember { mutableStateOf(false) }
     val filteredWorkouts = remember(workouts, selectedGym) {
         AnalyticsEngine.filterWorkoutsByGym(workouts, selectedGym)
     }
@@ -111,17 +117,30 @@ fun HomeScreen(
                     )
                 }
 
-                Button(
-                    onClick = if (hasActiveWorkout) onResumeActiveWorkout else onStartEmptyWorkout,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(
-                        imageVector = if (hasActiveWorkout) Icons.Default.PlayArrow else Icons.Default.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (hasActiveWorkout) "Resume" else "Start")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(
+                        onClick = { showLogActivityDialog = true },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.EventNote,
+                            contentDescription = "Log Activity",
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Button(
+                        onClick = if (hasActiveWorkout) onResumeActiveWorkout else onStartEmptyWorkout,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (hasActiveWorkout) Icons.Default.PlayArrow else Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (hasActiveWorkout) "Resume" else "Start")
+                    }
                 }
             }
         }
@@ -269,6 +288,16 @@ fun HomeScreen(
             }
         }
     }
+
+    if (showLogActivityDialog) {
+        LogActivityDialog(
+            onDismiss = { showLogActivityDialog = false },
+            onSave = { title, desc, dateMillis ->
+                showLogActivityDialog = false
+                onLogActivity(title, desc, dateMillis)
+            }
+        )
+    }
 }
 
 @Composable
@@ -295,6 +324,7 @@ fun WorkoutFeedCard(
     onClick: () -> Unit
 ) {
     val w = detail.workout
+    val isActivity = AnalyticsEngine.isActivityLog(detail)
     val duration = (w.endTimeMillis - w.startTimeMillis).coerceAtLeast(0L)
     val sortedExercises = remember(detail) {
         detail.exercises.sortedBy { it.workoutExercise.orderIndex }
@@ -326,7 +356,9 @@ fun WorkoutFeedCard(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
                         )
-                        if (w.gymName.isNotBlank()) {
+                        if (isActivity) {
+                            TagChip(text = "Activity", color = ClusterCyan)
+                        } else if (w.gymName.isNotBlank()) {
                             GymBadge(gymName = w.gymName)
                         }
                     }
@@ -345,15 +377,27 @@ fun WorkoutFeedCard(
                 WorkoutAchievementSummaryRow(workoutAchievementCounts)
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                MiniStat("Time", Formatters.formatDurationMillis(duration))
-                MiniStat("Volume", Formatters.formatVolume(w.totalVolumeKg, unit))
-                MiniStat("Sets", w.totalSets.toString())
+            if (isActivity) {
+                if (w.notes.isNotBlank()) {
+                    Text(
+                        text = w.notes,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    MiniStat("Time", Formatters.formatDurationMillis(duration))
+                    MiniStat("Volume", Formatters.formatVolume(w.totalVolumeKg, unit))
+                    MiniStat("Sets", w.totalSets.toString())
+                }
             }
 
             if (sortedExercises.isNotEmpty()) {

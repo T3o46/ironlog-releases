@@ -163,6 +163,7 @@ fun IronLogApp(viewModel: IronLogViewModel) {
                             hasActiveWorkout = activeWorkout.isActive,
                             onStartEmptyWorkout = viewModel::requestStartEmptyWorkout,
                             onStartRoutine = viewModel::requestStartRoutine,
+                            onLogActivity = viewModel::logActivityDay,
                             onWorkoutClick = { id -> navController.navigate("workout_detail/$id") },
                             onResumeActiveWorkout = viewModel::expandWorkout
                         )
@@ -174,6 +175,7 @@ fun IronLogApp(viewModel: IronLogViewModel) {
                             hasActiveWorkout = activeWorkout.isActive,
                             onStartEmptyWorkout = viewModel::requestStartEmptyWorkout,
                             onResumeActiveWorkout = viewModel::expandWorkout,
+                            onLogActivity = viewModel::logActivityDay,
                             onCreateRoutine = { navController.navigate("routine_editor/0") },
                             onEditRoutine = { id -> navController.navigate("routine_editor/$id") },
                             onStartRoutine = viewModel::requestStartRoutine,

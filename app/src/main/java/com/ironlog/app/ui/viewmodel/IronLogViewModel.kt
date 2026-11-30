@@ -741,6 +741,22 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
         _savedSummary.value = null
     }
 
+    fun logActivityDay(
+        title: String,
+        description: String,
+        dateMillis: Long = System.currentTimeMillis()
+    ) {
+        val cleanTitle = title.trim().ifBlank { "Activity" }
+        viewModelScope.launch {
+            repository.saveActivityLog(
+                title = cleanTitle,
+                description = description,
+                dateMillis = dateMillis
+            )
+            _statusMessage.value = "Logged \"$cleanTitle\"!"
+        }
+    }
+
     // ==================== LIVE WORKOUT LOGGER ====================
 
     fun startEmptyWorkout(gymName: String = "") {
