@@ -1063,7 +1063,11 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                     if (prev != null) {
                         setFromPrevious(prev, targetExercise, unit).copy(
                             localId = s.localId,
-                            setType = s.setType
+                            setType = s.setType,
+                            clusterTargetMiniSets = s.clusterTargetMiniSets,
+                            clusterRepsPerMini = s.clusterRepsPerMini,
+                            clusterIntraRestSeconds = s.clusterIntraRestSeconds,
+                            clusterCompletedReps = s.clusterCompletedReps
                         )
                     } else {
                         s.copy(weightText = "", repsText = "", leftRepsText = "", rightRepsText = "")
@@ -1077,7 +1081,6 @@ class IronLogViewModel(application: Application) : AndroidViewModel(application)
                         if (ex.localId == exerciseLocalId) {
                             ex.copy(
                                 exercise = targetExercise,
-                                restSeconds = targetExercise.defaultRestSeconds.coerceAtLeast(30),
                                 backupExerciseIds = newBackups,
                                 previousSets = prevSets,
                                 sets = updatedSets
