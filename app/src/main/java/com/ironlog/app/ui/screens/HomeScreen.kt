@@ -73,10 +73,10 @@ fun HomeScreen(
     onWorkoutClick: (Long) -> Unit,
     onResumeActiveWorkout: () -> Unit
 ) {
-    var selectedGym by remember { mutableStateOf<String?>(null) }
+    var selectedGyms by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showLogActivityDialog by remember { mutableStateOf(false) }
-    val filteredWorkouts = remember(workouts, selectedGym) {
-        AnalyticsEngine.filterWorkoutsByGym(workouts, selectedGym)
+    val filteredWorkouts = remember(workouts, selectedGyms) {
+        AnalyticsEngine.filterWorkoutsByGyms(workouts, selectedGyms)
     }
     val stats = remember(filteredWorkouts) { AnalyticsEngine.computeOverviewStats(filteredWorkouts) }
     val achievements = remember(workouts, preferences.userBodyweightKg) {
@@ -272,8 +272,8 @@ fun HomeScreen(
                 Spacer(Modifier.height(8.dp))
                 GymFilterBar(
                     gyms = availableGyms,
-                    selectedGym = selectedGym,
-                    onSelectGym = { selectedGym = it }
+                    selectedGyms = selectedGyms,
+                    onSelectedGymsChange = { selectedGyms = it }
                 )
             }
         }
@@ -286,7 +286,11 @@ fun HomeScreen(
                 ) {
                     EmptyStateView(
                         icon = Icons.Default.FitnessCenter,
-                        title = if (selectedGym != null) "No workouts at $selectedGym yet" else "No workouts logged yet",
+                        title = if (selectedGyms.isNotEmpty()) {
+                            "No workouts at ${AnalyticsEngine.formatSelectedGymsLabel(selectedGyms, availableGyms)} yet"
+                        } else {
+                            "No workouts logged yet"
+                        },
                         subtitle = "Tap Start or pick a routine above to log your first session."
                     )
                 }

@@ -764,16 +764,20 @@ fun ExercisePreviewDialog(
             null
         }
     }
-    var selectedGym by remember(exercise.id, defaultGym) { mutableStateOf(defaultGym) }
+    var selectedGyms by remember(exercise.id, defaultGym) {
+        mutableStateOf(defaultGym?.let { setOf(it) } ?: emptySet())
+    }
     var graphMetric by remember { mutableIntStateOf(0) }
 
-    val filteredHistory = remember(allHistory, selectedGym) {
-        if (selectedGym == null) allHistory
-        else allHistory.filter { it.gymName.equals(selectedGym, ignoreCase = true) }
+    val gymScopeLabel = remember(selectedGyms, exerciseGyms) {
+        AnalyticsEngine.formatSelectedGymsLabel(selectedGyms, exerciseGyms)
     }
-    val achievements = remember(workouts, selectedGym, userBodyweightKg) {
+    val filteredHistory = remember(allHistory, selectedGyms) {
+        AnalyticsEngine.filterHistoryByGyms(allHistory, selectedGyms)
+    }
+    val achievements = remember(workouts, selectedGyms, userBodyweightKg) {
         AnalyticsEngine.computeAchievements(
-            AnalyticsEngine.filterWorkoutsByGym(workouts, selectedGym),
+            AnalyticsEngine.filterWorkoutsByGyms(workouts, selectedGyms),
             userBodyweightKg
         )
     }
@@ -938,8 +942,8 @@ fun ExercisePreviewDialog(
                         if (exerciseGyms.isNotEmpty()) {
                             GymFilterBar(
                                 gyms = exerciseGyms,
-                                selectedGym = selectedGym,
-                                onSelectGym = { selectedGym = it }
+                                selectedGyms = selectedGyms,
+                                onSelectedGymsChange = { selectedGyms = it }
                             )
                         }
 
@@ -950,14 +954,14 @@ fun ExercisePreviewDialog(
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                             ) {
                                 Text(
-                                    text = "No sessions logged yet${selectedGym?.let { " at $it" } ?: ""}. Check off sets during your workout to plot them live.",
+                                    text = "No sessions logged yet${if (selectedGyms.isNotEmpty()) " at $gymScopeLabel" else ""}. Check off sets during your workout to plot them live.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(14.dp)
                                 )
                             }
                         } else {
-                            val gymSuffix = selectedGym?.let { " • $it" } ?: " • All Gyms"
+                            val gymSuffix = " • $gymScopeLabel"
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
@@ -1000,12 +1004,12 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Est. 1RM",
-                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            chartSubtitle = gymScopeLabel,
                                             aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                 exercise = exercise,
                                                 metricName = "Est. 1RM",
                                                 unit = unit,
-                                                gymScope = selectedGym ?: "All Gyms",
+                                                gymScope = gymScopeLabel,
                                                 chronologicalSessions = chronological
                                             )
                                         )
@@ -1019,12 +1023,12 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Max Load",
-                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            chartSubtitle = gymScopeLabel,
                                             aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                 exercise = exercise,
                                                 metricName = "Max Load",
                                                 unit = unit,
-                                                gymScope = selectedGym ?: "All Gyms",
+                                                gymScope = gymScopeLabel,
                                                 chronologicalSessions = chronological
                                             )
                                         )
@@ -1038,12 +1042,12 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Best Set Volume",
-                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            chartSubtitle = gymScopeLabel,
                                             aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                 exercise = exercise,
                                                 metricName = "Best Set Volume",
                                                 unit = unit,
-                                                gymScope = selectedGym ?: "All Gyms",
+                                                gymScope = gymScopeLabel,
                                                 chronologicalSessions = chronological
                                             )
                                         )
@@ -1057,12 +1061,12 @@ fun ExercisePreviewDialog(
                                             backgroundLabel = "BW",
                                             backgroundValueFormatter = bwValueFormatter,
                                             chartTitle = "${exercise.name} • Session Volume",
-                                            chartSubtitle = selectedGym ?: "All Gyms",
+                                            chartSubtitle = gymScopeLabel,
                                             aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                 exercise = exercise,
                                                 metricName = "Session Volume",
                                                 unit = unit,
-                                                gymScope = selectedGym ?: "All Gyms",
+                                                gymScope = gymScopeLabel,
                                                 chronologicalSessions = chronological
                                             )
                                         )

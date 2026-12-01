@@ -156,6 +156,47 @@ object AnalyticsEngine {
         return workouts.filter { it.workout.gymName.equals(selectedGym, ignoreCase = true) }
     }
 
+    fun filterWorkoutsByGyms(
+        workouts: List<WorkoutWithDetails>,
+        selectedGyms: Set<String>
+    ): List<WorkoutWithDetails> {
+        if (selectedGyms.isEmpty()) return workouts
+        return workouts.filter { w ->
+            selectedGyms.any { g -> w.workout.gymName.equals(g, ignoreCase = true) }
+        }
+    }
+
+    fun filterHistoryByGyms(
+        history: List<ExerciseHistorySession>,
+        selectedGyms: Set<String>
+    ): List<ExerciseHistorySession> {
+        if (selectedGyms.isEmpty()) return history
+        return history.filter { s ->
+            selectedGyms.any { g -> s.gymName.equals(g, ignoreCase = true) }
+        }
+    }
+
+    fun toggleGymSelection(
+        current: Set<String>,
+        gym: String
+    ): Set<String> {
+        return if (current.any { it.equals(gym, ignoreCase = true) }) {
+            current.filterNot { it.equals(gym, ignoreCase = true) }.toSet()
+        } else {
+            current + gym
+        }
+    }
+
+    fun formatSelectedGymsLabel(
+        selectedGyms: Set<String>,
+        orderedGyms: List<String> = emptyList()
+    ): String {
+        if (selectedGyms.isEmpty()) return "All Gyms"
+        val ordered = orderedGyms.filter { g -> selectedGyms.any { it.equals(g, ignoreCase = true) } }
+        val remaining = selectedGyms.filter { g -> ordered.none { it.equals(g, ignoreCase = true) } }
+        return (ordered + remaining).joinToString(", ")
+    }
+
     private fun startOfWeek(date: LocalDate): LocalDate =
         date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 

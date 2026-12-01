@@ -77,6 +77,8 @@ import com.ironlog.app.data.local.entity.WorkoutWithDetails
 import com.ironlog.app.data.model.AppThemeMode
 import com.ironlog.app.data.model.WeightUnit
 import com.ironlog.app.data.preferences.UserPreferences
+import com.ironlog.app.domain.AnalyticsEngine
+import com.ironlog.app.ui.components.GymFilterBar
 import com.ironlog.app.ui.components.RestTimerWheelDialog
 import com.ironlog.app.ui.components.TagChip
 import com.ironlog.app.ui.theme.EmeraldGreen
@@ -133,6 +135,7 @@ fun ProfileScreen(
 
     var displayedMonth by remember { mutableStateOf(YearMonth.now()) }
     var selectedDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
+    var selectedGyms by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showDefaultRestWheel by remember { mutableStateOf(false) }
     var pendingHevyCsv by remember { mutableStateOf<String?>(null) }
     var pendingExportExerciseFile by remember { mutableStateOf<String?>(null) }
@@ -178,8 +181,11 @@ fun ProfileScreen(
         }
     }
 
-    val workoutsByDate = remember(workouts) {
-        workouts.groupBy { Formatters.millisToLocalDate(it.workout.startTimeMillis) }
+    val filteredWorkouts = remember(workouts, selectedGyms) {
+        AnalyticsEngine.filterWorkoutsByGyms(workouts, selectedGyms)
+    }
+    val workoutsByDate = remember(filteredWorkouts) {
+        filteredWorkouts.groupBy { Formatters.millisToLocalDate(it.workout.startTimeMillis) }
     }
 
     val exportJsonLauncher = rememberLauncherForActivityResult(
@@ -295,6 +301,16 @@ fun ProfileScreen(
         }
 
         // Interactive Workout Calendar
+        if (availableGyms.isNotEmpty()) {
+            item {
+                GymFilterBar(
+                    gyms = availableGyms,
+                    selectedGyms = selectedGyms,
+                    onSelectedGymsChange = { selectedGyms = it }
+                )
+            }
+        }
+
         item {
             WorkoutCalendarCard(
                 month = displayedMonth,

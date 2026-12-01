@@ -138,7 +138,9 @@ fun ExerciseDetailScreen(
     }
 
     var selectedTab by remember(exercise.id, initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
-    var selectedGym by remember(exercise.id, defaultGym) { mutableStateOf<String?>(defaultGym) }
+    var selectedGyms by remember(exercise.id, defaultGym) {
+        mutableStateOf(defaultGym?.let { setOf(it) } ?: emptySet())
+    }
     var historyGraphMetric by remember { mutableIntStateOf(0) } // 0=e1RM, 1=Max Load, 2=Volume
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showAdminEditor by remember { mutableStateOf(false) }
@@ -160,16 +162,15 @@ fun ExerciseDetailScreen(
         combined.toList()
     }
 
-    val history = remember(allExerciseHistory, selectedGym) {
-        if (selectedGym == null) {
-            allExerciseHistory
-        } else {
-            allExerciseHistory.filter { it.gymName.equals(selectedGym, ignoreCase = true) }
-        }
+    val gymScopeLabel = remember(selectedGyms, exerciseGyms) {
+        AnalyticsEngine.formatSelectedGymsLabel(selectedGyms, exerciseGyms)
     }
-    val achievements = remember(workouts, selectedGym, userBodyweightKg) {
+    val history = remember(allExerciseHistory, selectedGyms) {
+        AnalyticsEngine.filterHistoryByGyms(allExerciseHistory, selectedGyms)
+    }
+    val achievements = remember(workouts, selectedGyms, userBodyweightKg) {
         AnalyticsEngine.computeAchievements(
-            AnalyticsEngine.filterWorkoutsByGym(workouts, selectedGym),
+            AnalyticsEngine.filterWorkoutsByGyms(workouts, selectedGyms),
             userBodyweightKg
         )
     }
@@ -253,12 +254,12 @@ fun ExerciseDetailScreen(
         { v -> "${Formatters.formatNumber(v)} ${unit.label}" }
     }
 
-    val gymScopeSuffix = selectedGym?.let { " • $it" } ?: " • All Gyms"
-    val pinnedNoteSummary = remember(prefsSnapshot, exercise.id, exerciseGyms, selectedGym) {
+    val gymScopeSuffix = " • $gymScopeLabel"
+    val pinnedNoteSummary = remember(prefsSnapshot, exercise.id, exerciseGyms, selectedGyms) {
         val allPinned = prefsSnapshot.allPinnedNotesForExercise(exercise.id, exerciseGyms)
-        val filtered = if (selectedGym != null) {
+        val filtered = if (selectedGyms.isNotEmpty()) {
             allPinned.filter { (gymLabel, _) ->
-                gymLabel.equals(selectedGym, ignoreCase = true) ||
+                selectedGyms.any { it.equals(gymLabel, ignoreCase = true) } ||
                     gymLabel.equals("All Gyms", ignoreCase = true) ||
                     gymLabel.equals("General", ignoreCase = true)
             }
@@ -324,8 +325,8 @@ fun ExerciseDetailScreen(
             if (exerciseGyms.isNotEmpty()) {
                 GymFilterBar(
                     gyms = exerciseGyms,
-                    selectedGym = selectedGym,
-                    onSelectGym = { selectedGym = it },
+                    selectedGyms = selectedGyms,
+                    onSelectedGymsChange = { selectedGyms = it },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                 )
             }
@@ -538,7 +539,7 @@ fun ExerciseDetailScreen(
                     if (history.isEmpty()) {
                         EmptyStateView(
                             icon = Icons.Default.History,
-                            title = if (selectedGym != null) "No history at $selectedGym" else "No history yet",
+                            title = if (selectedGyms.isNotEmpty()) "No history at $gymScopeLabel" else "No history yet",
                             subtitle = "Complete a workout with ${exercise.name} to track every set and see gym-specific graphs."
                         )
                     } else {
@@ -589,12 +590,12 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Est. 1RM",
-                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                chartSubtitle = gymScopeLabel,
                                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                     exercise = exercise,
                                                     metricName = "Est. 1RM",
                                                     unit = unit,
-                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    gymScope = gymScopeLabel,
                                                     chronologicalSessions = chronological,
                                                     pinnedNote = pinnedNoteSummary
                                                 )
@@ -609,12 +610,12 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Max Load",
-                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                chartSubtitle = gymScopeLabel,
                                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                     exercise = exercise,
                                                     metricName = "Max Load",
                                                     unit = unit,
-                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    gymScope = gymScopeLabel,
                                                     chronologicalSessions = chronological,
                                                     pinnedNote = pinnedNoteSummary
                                                 )
@@ -629,12 +630,12 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Best Set Volume",
-                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                chartSubtitle = gymScopeLabel,
                                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                     exercise = exercise,
                                                     metricName = "Best Set Volume",
                                                     unit = unit,
-                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    gymScope = gymScopeLabel,
                                                     chronologicalSessions = chronological,
                                                     pinnedNote = pinnedNoteSummary
                                                 )
@@ -649,12 +650,12 @@ fun ExerciseDetailScreen(
                                                 backgroundLabel = "BW",
                                                 backgroundValueFormatter = bwValueFormatter,
                                                 chartTitle = "${exercise.name} • Session Volume",
-                                                chartSubtitle = selectedGym ?: "All Gyms",
+                                                chartSubtitle = gymScopeLabel,
                                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                                     exercise = exercise,
                                                     metricName = "Session Volume",
                                                     unit = unit,
-                                                    gymScope = selectedGym ?: "All Gyms",
+                                                    gymScope = gymScopeLabel,
                                                     chronologicalSessions = chronological,
                                                     pinnedNote = pinnedNoteSummary
                                                 )
@@ -806,12 +807,12 @@ fun ExerciseDetailScreen(
                                 backgroundLabel = "BW",
                                 backgroundValueFormatter = bwValueFormatter,
                                 chartTitle = "${exercise.name} • Est. 1RM",
-                                chartSubtitle = selectedGym ?: "All Gyms",
+                                chartSubtitle = gymScopeLabel,
                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                     exercise = exercise,
                                     metricName = "Est. 1RM",
                                     unit = unit,
-                                    gymScope = selectedGym ?: "All Gyms",
+                                    gymScope = gymScopeLabel,
                                     chronologicalSessions = chronological,
                                     pinnedNote = pinnedNoteSummary
                                 )
@@ -828,12 +829,12 @@ fun ExerciseDetailScreen(
                                 backgroundLabel = "BW",
                                 backgroundValueFormatter = bwValueFormatter,
                                 chartTitle = "${exercise.name} • Max Load",
-                                chartSubtitle = selectedGym ?: "All Gyms",
+                                chartSubtitle = gymScopeLabel,
                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                     exercise = exercise,
                                     metricName = "Max Load",
                                     unit = unit,
-                                    gymScope = selectedGym ?: "All Gyms",
+                                    gymScope = gymScopeLabel,
                                     chronologicalSessions = chronological,
                                     pinnedNote = pinnedNoteSummary
                                 )
@@ -850,12 +851,12 @@ fun ExerciseDetailScreen(
                                 backgroundLabel = "BW",
                                 backgroundValueFormatter = bwValueFormatter,
                                 chartTitle = "${exercise.name} • Best Set Volume",
-                                chartSubtitle = selectedGym ?: "All Gyms",
+                                chartSubtitle = gymScopeLabel,
                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                     exercise = exercise,
                                     metricName = "Best Set Volume",
                                     unit = unit,
-                                    gymScope = selectedGym ?: "All Gyms",
+                                    gymScope = gymScopeLabel,
                                     chronologicalSessions = chronological,
                                     pinnedNote = pinnedNoteSummary
                                 )
@@ -872,12 +873,12 @@ fun ExerciseDetailScreen(
                                 backgroundLabel = "BW",
                                 backgroundValueFormatter = bwValueFormatter,
                                 chartTitle = "${exercise.name} • Session Volume",
-                                chartSubtitle = selectedGym ?: "All Gyms",
+                                chartSubtitle = gymScopeLabel,
                                 aiExportSource = ChartAiExportSource.ExerciseSessions(
                                     exercise = exercise,
                                     metricName = "Session Volume",
                                     unit = unit,
-                                    gymScope = selectedGym ?: "All Gyms",
+                                    gymScope = gymScopeLabel,
                                     chronologicalSessions = chronological,
                                     pinnedNote = pinnedNoteSummary
                                 )
@@ -921,7 +922,7 @@ fun ExerciseDetailScreen(
     }
 
     if (showPinNoteDialog) {
-        val targetGym = selectedGym.orEmpty()
+        val targetGym = if (selectedGyms.size == 1) selectedGyms.first() else ""
         val gymLabel = targetGym.ifBlank { "All Gyms" }
         var noteInput by remember(exercise.id, targetGym) {
             mutableStateOf(prefsSnapshot.exactPinnedNoteFor(exercise.id, targetGym))

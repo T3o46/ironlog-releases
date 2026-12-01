@@ -182,9 +182,9 @@ private fun AnalyticsTabContent(
     userBodyweightKg: Double,
     onExerciseClick: (Long) -> Unit
 ) {
-    var selectedGym by remember { mutableStateOf<String?>(null) }
-    val filteredWorkouts = remember(workouts, selectedGym) {
-        AnalyticsEngine.filterWorkoutsByGym(workouts, selectedGym)
+    var selectedGyms by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val filteredWorkouts = remember(workouts, selectedGyms) {
+        AnalyticsEngine.filterWorkoutsByGyms(workouts, selectedGyms)
     }
 
     val stats = remember(filteredWorkouts) { AnalyticsEngine.computeOverviewStats(filteredWorkouts) }
@@ -241,8 +241,8 @@ private fun AnalyticsTabContent(
             item {
                 GymFilterBar(
                     gyms = availableGyms,
-                    selectedGym = selectedGym,
-                    onSelectGym = { selectedGym = it }
+                    selectedGyms = selectedGyms,
+                    onSelectedGymsChange = { selectedGyms = it }
                 )
             }
         }
@@ -343,7 +343,7 @@ private fun AnalyticsTabContent(
                         valueFormatter = { "${Formatters.formatNumber(it)} ${unit.label}" },
                         emptyMessage = "Log workouts to chart per-session volume",
                         chartTitle = "Session Volume • ${selectedRoutine ?: "All Routines"}",
-                        chartSubtitle = selectedGym ?: "All Gyms"
+                        chartSubtitle = AnalyticsEngine.formatSelectedGymsLabel(selectedGyms, availableGyms)
                     )
                 }
             }

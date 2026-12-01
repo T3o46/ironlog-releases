@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -41,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ironlog.app.domain.AnalyticsEngine
 import com.ironlog.app.ui.theme.BrandBlueSoft
 
 @Composable
@@ -79,8 +81,8 @@ fun GymBadge(
 @Composable
 fun GymFilterBar(
     gyms: List<String>,
-    selectedGym: String?,
-    onSelectGym: (String?) -> Unit,
+    selectedGyms: Set<String>,
+    onSelectedGymsChange: (Set<String>) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (gyms.isEmpty()) return
@@ -91,19 +93,21 @@ fun GymFilterBar(
     ) {
         item {
             FilterChip(
-                selected = selectedGym == null,
-                onClick = { onSelectGym(null) },
+                selected = selectedGyms.isEmpty(),
+                onClick = { onSelectedGymsChange(emptySet()) },
                 label = { Text("All Gyms") }
             )
         }
         items(gyms) { gym ->
-            val isSelected = selectedGym != null && selectedGym.equals(gym, ignoreCase = true)
+            val isSelected = selectedGyms.any { it.equals(gym, ignoreCase = true) }
             FilterChip(
                 selected = isSelected,
-                onClick = { onSelectGym(if (isSelected) null else gym) },
+                onClick = {
+                    onSelectedGymsChange(AnalyticsEngine.toggleGymSelection(selectedGyms, gym))
+                },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.LocationOn,
+                        imageVector = if (isSelected) Icons.Default.Check else Icons.Default.LocationOn,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
